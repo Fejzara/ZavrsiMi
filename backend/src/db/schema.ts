@@ -91,3 +91,91 @@ export const userBadges = pgTable("user_badges", {
         .references(() => badges.id, { onDelete: "cascade" }),
     earnedAt: timestamp("earned_at").notNull().defaultNow(),
 });
+
+
+export const usersRelations = relations(users, ({ many }) => ({
+    postedTasks: many(tasks, { relationName: "poster" }),
+    assignedTasks: many(tasks, { relationName: "assignedTo" }),
+    offers: many(offers),
+    sentMessages: many(messages, { relationName: "sender" }),
+    receivedMessages: many(messages, { relationName: "receiver" }),
+    reviewsGiven: many(reviews, { relationName: "reviewer" }),
+    reviewsReceived: many(reviews, { relationName: "reviewee" }),
+    badges: many(userBadges),
+}));
+
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
+    poster: one(users, {
+        fields: [tasks.posterId],
+        references: [users.id],
+        relationName: "poster",
+    }),
+    assignedTo: one(users, {
+        fields: [tasks.assignedTo],
+        references: [users.id],
+        relationName: "assignedTo",
+    }),
+    offers: many(offers),
+    messages: many(messages),
+    reviews: many(reviews),
+}));
+
+export const offersRelations = relations(offers, ({ one }) => ({
+    task: one(tasks, {
+        fields: [offers.taskId],
+        references: [tasks.id],
+    }),
+    worker: one(users, {
+        fields: [offers.workerId],
+        references: [users.id],
+    }),
+}));
+
+export const messagesRelations = relations(messages, ({ one }) => ({
+    task: one(tasks, {
+        fields: [messages.taskId],
+        references: [tasks.id],
+    }),
+    sender: one(users, {
+        fields: [messages.senderId],
+        references: [users.id],
+        relationName: "sender",
+    }),
+    receiver: one(users, {
+        fields: [messages.receiverId],
+        references: [users.id],
+        relationName: "receiver",
+    }),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+    task: one(tasks, {
+        fields: [reviews.taskId],
+        references: [tasks.id],
+    }),
+    reviewer: one(users, {
+        fields: [reviews.reviewerId],
+        references: [users.id],
+        relationName: "reviewer",
+    }),
+    reviewee: one(users, {
+        fields: [reviews.revieweeId],
+        references: [users.id],
+        relationName: "reviewee",
+    }),
+}));
+
+export const badgesRelations = relations(badges, ({ many }) => ({
+    users: many(userBadges),
+}));
+
+export const userBadgesRelations = relations(userBadges, ({ one }) => ({
+    user: one(users, {
+        fields: [userBadges.userId],
+        references: [users.id],
+    }),
+    badge: one(badges, {
+        fields: [userBadges.badgeId],
+        references: [badges.id],
+    }),
+}));

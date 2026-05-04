@@ -1,8 +1,11 @@
 import express from "express";
 import {ENV} from "./config/env";
-import { clerkMiddleware } from '@clerk/express'
+import { clerkMiddleware, User } from '@clerk/express'
 import cors from "cors";
  const app = express();
+
+ const user:User = {}
+
  app.use(cors({origin: ENV.FRONTEND_URL})); // Omogucava CORS zahteve sa svih domena
  app.use(clerkMiddleware()); // auth objekat ce biti prikacen req objekt
  app.use(express.json()); // parse incoming JSON requests
