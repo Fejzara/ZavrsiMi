@@ -11,6 +11,8 @@ export const users = pgTable("users", {
     updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
 });
 
+
+
 export const tasks = pgTable("tasks", {
     id: uuid("id").defaultRandom().primaryKey(),
     title: text("title").notNull(),
@@ -28,6 +30,7 @@ export const tasks = pgTable("tasks", {
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
 
 export const offers = pgTable("offers", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -179,3 +182,36 @@ export const userBadgesRelations = relations(userBadges, ({ one }) => ({
         references: [badges.id],
     }),
 }));
+
+
+
+export type User= typeof users.$inferSelect;
+export type NewUser= typeof users.$inferInsert;
+
+export type Task= typeof tasks.$inferSelect;
+export type NewTask= typeof tasks.$inferInsert;
+
+export type Offer= typeof offers.$inferSelect;
+export type NewOffer= typeof offers.$inferInsert;
+
+export type Review= typeof reviews.$inferSelect;
+export type NewReview= typeof reviews.$inferInsert;
+
+export type Message= typeof messages.$inferSelect;
+export type NewMessage= typeof messages.$inferInsert;
+
+export type Badge= typeof badges.$inferSelect;
+export type NewBadge= typeof badges.$inferInsert;
+
+export type UserBadge= typeof userBadges.$inferSelect;
+export type NewUserBadge= typeof userBadges.$inferInsert;
+
+
+
+
+
+
+
+
+
+
