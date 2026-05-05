@@ -13,8 +13,11 @@ const pool = new Pool ({connectionString: ENV.DATEBASE_URL});
 //log when first connection is made
 
 pool.on("connect", ()=> {console.log("Database connected successfully ^_^");
-
 });
 
+pool.on("error", (err)=> {console.error("Database connected error ?_?");
+});
+
+export const db= drizzle({client: pool, schema});
 
 
