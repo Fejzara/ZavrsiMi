@@ -38,12 +38,13 @@ export const updateUser = async(id:string,data:Partial <NewUser>) =>{
 return user;
 };
 
-//psert create or update
-export const upsertUser = async(data:NewUser)=>
-{
-const existingUser = await getUserById(data.id);
-if (existingUser) return updateUser(data.id, data);
-return createUser(data);
+//upsert create or update
+export const upsertUser = async(data:NewUser)=> {
+  const [user] = await db.insert(users).values(data).onConflictDoUpdate({
+    target: users.id,
+    set: data
+  }).returning();
+  return user;
 };
 
 // Task queries
