@@ -1,0 +1,177 @@
+import {db} from "./index";
+import {eq} from "drizzle-orm";
+import 
+{   
+    users,
+    tasks,
+    offers,
+    reviews,
+    messages,
+    badges,
+    userBadges,
+    type NewUser,
+    type NewMessage,
+    type NewBadge,
+    type NewOffer,
+    type NewReview,
+    type NewTask,
+    type NewUserBadge
+
+} from "./schema";
+
+
+// user queries
+
+export const createUser= async( data: NewUser) => 
+{   const[user] = await db.insert(users).values(data).returning();
+    return user;
+};
+
+
+export const getUserById = async (id:string)=> {
+    return db.query.users.findFirst({where: eq(users.id,id)});
+};
+
+
+export const updateUser = async(id:string,data:Partial <NewUser>) =>{
+ const [user] = await db.update(users).set(data).where(eq(users.id,id)).returning();
+return user;
+};
+
+//psert create or update
+export const upsertUser = async(data:NewUser)=>
+{
+const existingUser = await getUserById(data.id);
+if (existingUser) return updateUser(data.id, data);
+return createUser(data);
+};
+
+// Task queries
+
+export const createTask = async (data: NewTask) => {
+    const [task] = await db.insert(tasks).values(data).returning();
+    return task;
+};
+
+export const getTaskById = async (id: string) => {
+    return db.query.tasks.findFirst({ where: eq(tasks.id, id) });
+};
+
+export const getTasksByPosterId = async (posterId: string) => {
+    return db.query.tasks.findMany({ where: eq(tasks.posterId, posterId) });
+};
+
+export const getTasksByAssignedTo = async (userId: string) => {
+    return db.query.tasks.findMany({ where: eq(tasks.assignedTo, userId) });
+};
+
+export const updateTask = async (id: string, data: Partial<NewTask>) => {
+    const [task] = await db.update(tasks).set(data).where(eq(tasks.id, id)).returning();
+    return task;
+};
+
+export const deleteTask = async (id: string) => {
+    const [task] = await db.delete(tasks).where(eq(tasks.id, id)).returning();
+    return task;
+};
+
+// Offer queries
+
+export const createOffer = async (data: NewOffer) => {
+    const [offer] = await db.insert(offers).values(data).returning();
+    return offer;
+};
+
+export const getOfferById = async (id: string) => {
+    return db.query.offers.findFirst({ where: eq(offers.id, id) });
+};
+
+export const getOffersByTaskId = async (taskId: string) => {
+    return db.query.offers.findMany({ where: eq(offers.taskId, taskId) });
+};
+
+export const getOffersByWorkerId = async (workerId: string) => {
+    return db.query.offers.findMany({ where: eq(offers.workerId, workerId) });
+};
+
+export const updateOffer = async (id: string, data: Partial<NewOffer>) => {
+    const [offer] = await db.update(offers).set(data).where(eq(offers.id, id)).returning();
+    return offer;
+};
+
+export const deleteOffer = async (id: string) => {
+    const [offer] = await db.delete(offers).where(eq(offers.id, id)).returning();
+    return offer;
+};
+
+// Review queries
+
+export const createReview = async (data: NewReview) => {
+    const [review] = await db.insert(reviews).values(data).returning();
+    return review;
+};
+
+export const getReviewById = async (id: string) => {
+    return db.query.reviews.findFirst({ where: eq(reviews.id, id) });
+};
+
+export const getReviewsByRevieweeId = async (revieweeId: string) => {
+    return db.query.reviews.findMany({ where: eq(reviews.revieweeId, revieweeId) });
+};
+
+export const getReviewsByTaskId = async (taskId: string) => {
+    return db.query.reviews.findMany({ where: eq(reviews.taskId, taskId) });
+};
+
+// Message queries
+
+export const createMessage = async (data: NewMessage) => {
+    const [message] = await db.insert(messages).values(data).returning();
+    return message;
+};
+
+export const getMessageById = async (id: string) => {
+    return db.query.messages.findFirst({ where: eq(messages.id, id) });
+};
+
+export const getMessagesByTaskId = async (taskId: string) => {
+    return db.query.messages.findMany({ where: eq(messages.taskId, taskId) });
+};
+
+export const getMessagesBySenderId = async (senderId: string) => {
+    return db.query.messages.findMany({ where: eq(messages.senderId, senderId) });
+};
+
+export const getMessagesByReceiverId = async (receiverId: string) => {
+    return db.query.messages.findMany({ where: eq(messages.receiverId, receiverId) });
+};
+
+// Badge queries
+
+export const createBadge = async (data: NewBadge) => {
+    const [badge] = await db.insert(badges).values(data).returning();
+    return badge;
+};
+
+export const getBadgeById = async (id: string) => {
+    return db.query.badges.findFirst({ where: eq(badges.id, id) });
+};
+
+export const getAllBadges = async () => {
+    return db.query.badges.findMany();
+};
+
+// UserBadge queries
+
+export const createUserBadge = async (data: NewUserBadge) => {
+    const [userBadge] = await db.insert(userBadges).values(data).returning();
+    return userBadge;
+};
+
+export const getUserBadgesByUserId = async (userId: string) => {
+    return db.query.userBadges.findMany({ where: eq(userBadges.userId, userId) });
+};
+
+
+
+
