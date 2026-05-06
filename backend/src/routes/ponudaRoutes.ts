@@ -8,3 +8,5 @@ const router = Router();
 
 router.post("/", requireAuth(), offerController.createOffer);
 router.delete("/:id", requireAuth(), offerController.deleteOffer);
+
+export default router;
