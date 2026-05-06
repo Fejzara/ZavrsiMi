@@ -1,10 +1,9 @@
 import { Router } from "express";
-import { syncUser } from "../controllers/userController"; 
+import { syncUser }  from "../controllers/userController";
 import { requireAuth } from "@clerk/express";
 
-
 const router = Router();
-//api/users/sync - post => sync the clerk user to db
+//api/users/sync - post => sync the clerk user to db(protected)
 router.post("/sync", requireAuth(), syncUser);
 
 export default router;

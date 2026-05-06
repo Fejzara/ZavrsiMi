@@ -3,12 +3,12 @@ import {Pool} from "pg";
 import * as schema from "./schema";
 import  {ENV} from "../config/env";
 
-if(!ENV.DATEBASE_URL)
+if(!ENV.DATABASE_URL)
 {
 throw new Error ("DATABASE_URL is not set in environment variables");
 }
 //Initialize PostgreSQL connection pool
-const pool = new Pool ({connectionString: ENV.DATEBASE_URL});
+const pool = new Pool ({connectionString: ENV.DATABASE_URL});
 
 //log when first connection is made
 

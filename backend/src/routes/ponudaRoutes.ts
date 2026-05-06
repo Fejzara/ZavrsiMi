@@ -1,4 +1,10 @@
 import {Router} from "express";
-const router = Router();
-export default router;
+import  * as offerController from "../controllers/offerConstroller";
+import { requireAuth } from "@clerk/express";
 
+const router = Router();
+
+//get//api/tasks/ - get all tasks (public)
+
+router.post("/", requireAuth(), offerController.createOffer);
+router.delete("/:id", requireAuth(), offerController.deleteOffer);
