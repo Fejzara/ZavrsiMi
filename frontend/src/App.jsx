@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -117,6 +118,19 @@ function App() {
       <section id="spacer"></section>
     </>
   )
+=======
+import { SignInButton, SignOutButton, useAuth} from "@clerk/react";
+
+function App() {
+  const { isSignedIn } = useAuth();
+  return (
+    <div className="">
+      <h1 className="text-red-500">ghjlkjkl</h1>
+      <button className="btn btn-primary">Click me</button>  
+       {isSignedIn ? <SignOutButton /> : <SignInButton mode="modal" />}
+    </div>
+  );
+>>>>>>> Stashed changes
 }
 
 export default App
