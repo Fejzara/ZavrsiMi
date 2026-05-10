@@ -12,7 +12,7 @@ import paymentRoutes from "./routes/paymentRoutes";
 
  const app = express();
 
- app.use(cors({origin: ENV.FRONTEND_URL})); // Omogucava CORS zahteve sa svih domena
+ app.use(cors({origin: ENV.FRONTEND_URL,credentials: true})); // Omogucava CORS zahteve sa svih domena,credentials omogucava slanje kolačića sa frontenda na backend kako bi se mogao auth user
  app.use(clerkMiddleware()); // auth objekat ce biti prikacen req objekt
  app.use(express.json()); // parse incoming JSON requests
  app.use(express.urlencoded({ extended: true })); // parse URL-encoded data
