@@ -9,9 +9,8 @@ import Navbar from "./components/Navbar"; // ili gdje god ti je navbar.jsx
 import useAuthReq from "./hooks/useAuthReq";
 import useUserSync from "./hooks/useUserSync";
 function App() {
-   const { isClerkLoaded, isSignedIn } = useAuthReq();
+   const { isClerkLoaded } = useAuthReq();
   useUserSync();
-
   if (!isClerkLoaded) return null;
   return (
     <div className="main-h-screen bg base-100">
