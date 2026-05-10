@@ -13,10 +13,11 @@ function useUserSync() {
   useEffect(() => {
     if (isSignedIn && user && !isPending && !isSuccess) {
       syncUserMutation({
-        email: user.primaryEmailAddress?.emailAddress,
-        name: user.fullName || user.firstName,
-        imageUrl: user.imageUrl,
-      });
+    email: user.primaryEmailAddress?.emailAddress,
+    ime: user.firstName || "",
+    prezime: user.lastName || "",
+    imageUrl: user.imageUrl,
+    });
     }
   }, [isSignedIn, user, syncUserMutation, isPending, isSuccess]);
 
