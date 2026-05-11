@@ -3,7 +3,6 @@ import { useMutation} from "@tanstack/react-query";
 import { useEffect } from "react";
 import { syncUser } from "../lib/api";
 
-// the best way to implement this is by using webhooks
 function useUserSync() {
   const { isSignedIn } = useAuth();
   const { user } = useUser();
@@ -11,15 +10,17 @@ function useUserSync() {
   const { mutate: syncUserMutation, isPending, isSuccess } = useMutation({ mutationFn: syncUser });
 
   useEffect(() => {
+    console.log("useEffect fired", { isSignedIn, isPending, isSuccess, userId: user?.id });
     if (isSignedIn && user && !isPending && !isSuccess) {
+      console.log("Calling syncUserMutation!");
       syncUserMutation({
-    email: user.primaryEmailAddress?.emailAddress,
-    ime: user.firstName || "",
-    prezime: user.lastName || "",
-    imageUrl: user.imageUrl,
-    });
+        email: user.primaryEmailAddress?.emailAddress,
+        ime: user.firstName || "",
+        prezime: user.lastName || "",
+        imageUrl: user.imageUrl,
+      });
     }
-  }, [isSignedIn, user, syncUserMutation, isPending, isSuccess]);
+  }, [isSignedIn, user?.id]);
 
   return { isSynced: isSuccess };
 }

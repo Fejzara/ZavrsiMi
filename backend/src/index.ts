@@ -9,33 +9,47 @@ import recenzijaRoutes from "./routes/recenzijaRoutes";
 import ponudaRoutes from "./routes/ponudaRoutes";
 import paymentRoutes from "./routes/paymentRoutes";
 
+const app = express();
 
- const app = express();
+app.use(cors({origin: ENV.FRONTEND_URL, credentials: true}));
+app.use(clerkMiddleware());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
- app.use(cors({origin: ENV.FRONTEND_URL,credentials: true})); // Omogucava CORS zahteve sa svih domena,credentials omogucava slanje kolačića sa frontenda na backend kako bi se mogao auth user
- app.use(clerkMiddleware()); // auth objekat ce biti prikacen req objekt
- app.use(express.json()); // parse incoming JSON requests
- app.use(express.urlencoded({ extended: true })); // parse URL-encoded data
- app.get("/", (req, res) => {
-     res.json({ message: "Dobrodosao na backend aplikacije ZavrsiMi",
-        endpoints: {
-            users: "/api/users",
-            tasks: "/api/tasks",
-            recenzije: "/api/recenzije",
-            ponude: "/api/ponude",
-            payments: "/api/payments",
-            
-            
-            
-        }
-    });
+// LOG MIDDLEWARE
+app.use((req, res, next) => {
+  console.log(`>>> ${req.method} ${req.url}`);
+  next();
 });
+
+app.get("/", (req, res) => {
+    res.json({ message: "Dobrodosao na backend aplikacije ZavrsiMi",
+       endpoints: {
+           users: "/api/users",
+           tasks: "/api/tasks",
+           recenzije: "/api/recenzije",
+           ponude: "/api/ponude",
+           payments: "/api/payments",
+       }
+   });
+});
+
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/recenzije", recenzijaRoutes);
 app.use("/api/ponude", ponudaRoutes);
 app.use("/api/payments", paymentRoutes);
- app.listen(ENV.PORT, () => {
-   console.log(`Server is running on port ${ENV.PORT}`);
- });
 
+app.listen(ENV.PORT, () => {
+  console.log(`Server is running on port ${ENV.PORT}`);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
+});
+
+process.stdin.resume();

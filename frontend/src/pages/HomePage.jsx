@@ -29,7 +29,7 @@ function HomePage() {
           </div>
           <div className="text-center lg:text-left">
             <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
-              Share Your <span className="text-primary">Products</span>
+              Share Your <span className="text-primary">Tasks</span>
             </h1>
             <p className="py-4 text-base-content/60">
               Upload, discover, and connect with creators.
@@ -42,6 +42,32 @@ function HomePage() {
             </SignInButton>
           </div>
         </div>
+      </div>
+      {/* TASKS */}
+      <div>
+        <h2 className="text-xl font-bold flex items-center gap-2 mb-4">
+          <PackageIcon className="size-5 text-primary" />
+          All Tasks
+        </h2>
+
+        {tasks.length === 0 ? (
+          <div className="card bg-base-300">
+            <div className="card-body items-center text-center py-16">
+              <PackageIcon className="size-16 text-base-content/20" />
+              <h3 className="card-title text-base-content/50">No tasks yet</h3>
+              <p className="text-base-content/40 text-sm">Be the first to share something!</p>
+              <Link to="/create" className="btn btn-primary btn-sm mt-2">
+                Create Task
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {tasks.map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </div>
+        )}
       </div>
   </div>;
 }

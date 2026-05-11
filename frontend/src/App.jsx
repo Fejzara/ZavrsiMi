@@ -1,15 +1,15 @@
 import { SignInButton, SignOutButton, useAuth} from "@clerk/react";
-import { Routes, Route } from "react-router";
+import { Routes, Route, Navigate } from "react-router";
 import HomePage from "./pages/HomePage";
 import TaskPage from "./pages/TaskPage";
 import ProfilePage from "./pages/ProfilePage";  
-import CreateTask from "./pages/CreateTask";
-import EditPage from "./pages/EditPage";
+import CreatePage from "./pages/CreatePage";
+import EditTaskPage from "./pages/EditTaskPage";
 import Navbar from "./components/Navbar"; // ili gdje god ti je navbar.jsx
 import useAuthReq from "./hooks/useAuthReq";
 import useUserSync from "./hooks/useUserSync";
 function App() {
-   const { isClerkLoaded } = useAuthReq();
+   const { isClerkLoaded,isSignedIn } = useAuthReq();
   useUserSync();
   if (!isClerkLoaded) return null;
   return (
@@ -21,8 +21,10 @@ function App() {
         <Route path="/" element={<HomePage/>} />
         <Route path="/task/:id" element={<TaskPage/>} />
         <Route path="/profile" element={<ProfilePage/>} />
-        <Route path="/create" element={<CreateTask/>} />
-        <Route path="/edit/:id" element={<EditPage/>} />
+        <Route path="/create" element={isSignedIn ?<CreatePage/> : <Navigate to ={"/"}/>} />
+
+       {/* <Route path="/create" element={<CreatePage/>} /> */}
+        <Route path="/edit/:id" element={<EditTaskPage/>} />
 
       </Routes>
      </main>
