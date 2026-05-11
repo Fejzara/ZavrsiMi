@@ -4,6 +4,7 @@ import { use } from "react";
 import {Link} from "react-router";
 import LoadingSpinner from "../components/LoadingSpinner"; 
 import { SignInButton } from "@clerk/react";
+import TaskCard from "../components/TaskCard";
 function HomePage() {
   const {data: tasks, isLoading,error} = useTasks();
   if(isLoading) return <LoadingSpinner/>

@@ -1,6 +1,7 @@
 import {useQuery} from "@tanstack/react-query";
 import { getAllTasks } from "../lib/api";
-import { create } from "axios";
+import { useMutation } from "@tanstack/react-query";
+import { createTask } from "../lib/api";
 
 export const useTasks = () => {
     const result = useQuery({ queryKey: ["tasks"], queryFn: getAllTasks });

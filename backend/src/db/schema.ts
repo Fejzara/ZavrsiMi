@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, integer, doublePrecision } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
@@ -12,26 +12,25 @@ export const users = pgTable("users", {
     $onUpdate(() => new Date()),
 });
 
-
-
 export const tasks = pgTable("tasks", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    title: text("title").notNull(),
-    description: text("description"),
-    budget: integer("budget").notNull(),
-    status: text("status").notNull().default("open"),
-    category: text("category"),
-    location: text("location"),
-    dueDate: timestamp("due_date"),
-    posterId: text("poster_id")
-        .notNull()
-        .references(() => users.id, { onDelete: "cascade" }),
-    assignedTo: text("assigned_to")
-        .references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  budget: integer("budget").notNull(),
+  status: text("status").notNull().default("open"),
+  category: text("category"),
+  location: text("location"),
+  latitude: doublePrecision("latitude"),   // dodaj ovo
+  longitude: doublePrecision("longitude"), // dodaj ovo
+  dueDate: timestamp("due_date"),
+  posterId: text("poster_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  assignedTo: text("assigned_to")
+    .references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
-
 
 export const offers = pgTable("offers", {
     id: uuid("id").defaultRandom().primaryKey(),

@@ -41,26 +41,25 @@ export const createTask = async (req:Request,res:Response) => {
         const {userId} = getAuth(req); 
         if(!userId) return res.status(401).json({error:"Unauthorized"});
 
-        const {title, description, category, location, budget, status, dueDate,posterId,assignedTo,createdAt,updatedAt} = req.body;
-
-        if(!title || !description || !category || !location){
-             res.status(400).json({error:"All fields are required"});
-             return;
-        }
+        const {title, description, category, location, latitude, longitude, budget, status, dueDate, assignedTo} = req.body;
+        
+        console.log("REQ BODY:", req.body); // dodaj ovo
+        console.log("dueDate type:", typeof dueDate, "value:", dueDate); // i ovo
+        
 
         const task = await queries.createTask({
             title,
             description,
             category,
             location,
+            latitude,
+            longitude,
             budget,
             status,
-            dueDate,
+            dueDate: dueDate ? new Date(dueDate) : null,
             posterId: userId,
             assignedTo,
-            createdAt,
-            updatedAt
-        });
+            });
         res.status(201).json(task);
     } catch (error) {
         console.error("Error creating task:", error);
