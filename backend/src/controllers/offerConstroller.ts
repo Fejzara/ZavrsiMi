@@ -62,8 +62,20 @@ export const acceptOffer = async (req: Request, res: Response) => {
 
     const task = await queries.getTaskById(offer.taskId);
     if (task?.posterId !== userId) return res.status(403).json({ error: "Only task owner can accept offers" });
+    if (task.status !== "open") {
+      return res.status(400).json({ error: "Task is not open for accepting offers" });
+    }
+    if (offer.status !== "pending") {
+      return res.status(400).json({ error: "Offer is not pending" });
+    }
 
-    const updated = await queries.updateOffer(id, { status: "accepted" });
+    await queries.updateOffer(id, { status: "accepted" });
+    await queries.updateTask(offer.taskId, {
+      status: "assigned",
+      assignedTo: offer.workerId,
+    });
+
+    const updated = await queries.getOfferById(id);
     res.status(200).json(updated);
   } catch (error) {
     console.error("Error accepting offer:", error);

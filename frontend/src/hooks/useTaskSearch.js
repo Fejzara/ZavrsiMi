@@ -32,16 +32,17 @@ export function useTaskSearch(tasks = [], filters) {
       result = result.filter((t) => t.category === filters.categoryId);
     }
 
-    // 3. Radijus filter — samo ako task ima lat/lng u bazi
-    if (filters.radiusKm !== null && filters.userLat !== null && filters.userLng !== null) {
-      result = result.filter((t) => {
-        if (t.latitude == null || t.longitude == null) return false;
-        return (
-          haversineKm(filters.userLat, filters.userLng, t.latitude, t.longitude) <=
-          filters.radiusKm
-        );
-      });
-    }
+    // 3. Radijus filter
+if (filters.radiusKm !== null && filters.userLat !== null && filters.userLng !== null) {
+  result = result.filter((t) => {
+    // Ako zadatak nema koordinate, ne možemo mjeriti udaljenost, pa ga uklanjamo iz rezultata za radijus
+    if (t.latitude == null || t.longitude == null) return false;
+    
+    const distance = haversineKm(filters.userLat, filters.userLng, t.latitude, t.longitude);
+    return distance <= filters.radiusKm;
+  });
+} 
+// Ako je radiusKm === null (opcija "Svuda"), ne filtriramo ništa i vraćamo se na DEFAULT_VIEW
 
     // 4. Sortiranje
     result.sort((a, b) => {

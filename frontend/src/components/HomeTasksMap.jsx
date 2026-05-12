@@ -5,12 +5,24 @@ import Map, { Marker, Popup } from "react-map-gl/mapbox";
 import { MAPBOX_ACCESS_TOKEN, MAPBOX_STYLE } from "../lib/mapbox";
 import MapboxTokenHint from "./MapboxTokenHint";
 
+/**
+ * 1. KONSTANTE ZA OGRANIČENJE NA BIH
+ * BIH_BOUNDS sprečava korisnika da skrola van države.
+ * DEFAULT_VIEW postavlja fokus tačno na centar BiH.
+ */
+const BIH_BOUNDS = [
+  [15.72, 42.55], // Jugozapad
+  [19.65, 45.22]  // Sjeveroistok
+];
+
 const DEFAULT_VIEW = {
-  longitude: 18.4131,
-  latitude: 43.8563,
-  zoom: 7,
+  // Povećavamo latitude (idemo sjevernije) i blago smanjujemo longitude (idemo zapadnije)
+  longitude: 17.65, 
+  latitude: 44.35, 
+  zoom: 7.4, // Blago povećan zoom da BiH bolje popuni okvir
 };
 
+// Funkcija za izračunavanje granica na osnovu markera (zadržana tvoja logika)
 function boundsFromLngLats(points) {
   if (points.length === 0) return null;
   let minLng = Infinity;
@@ -147,6 +159,20 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
     [clearCloseTimer]
   );
 
+  const handleMarkerClick = useCallback((task) => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    map.flyTo({
+      center: [task.longitude, task.latitude],
+      zoom: 13,
+      duration: 800,
+      essential: true
+    });
+
+    openHover(task);
+  }, [openHover]);
+
   const navHandlers = useMemo(
     () => ({ clearClose: clearCloseTimer, scheduleClose }),
     [clearCloseTimer, scheduleClose]
@@ -167,26 +193,28 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
 
   if (!MAPBOX_ACCESS_TOKEN) {
     return (
-      <div
-        className={`w-full ${frameClass} rounded-box overflow-hidden border border-base-300`}
-      >
+      <div className={`w-full ${frameClass} rounded-box overflow-hidden border border-base-300`}>
         <MapboxTokenHint />
       </div>
     );
   }
 
   return (
-    <div
-      className={`w-full ${frameClass} rounded-box overflow-hidden border border-base-300 relative`}
-    >
+    <div className={`w-full ${frameClass} rounded-box overflow-hidden border border-base-300 relative`}>
       <Map
         ref={mapRef}
         mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
         mapStyle={MAPBOX_STYLE}
         initialViewState={DEFAULT_VIEW}
+        
+        /* IMPLEMENTACIJA OGRANIČENJA */
+       maxBounds={BIH_BOUNDS}
+       minZoom={7}          // Sprečava preveliki zoom-out (da se ne vidi previše crnine okolo)
+        
         style={{ width: "100%", height: "100%" }}
         onLoad={onMapLoad}
       >
+        {/* Korisnikova lokacija */}
         {userLng != null && userLat != null && (
           <Marker longitude={userLng} latitude={userLat} anchor="center">
             <div
@@ -196,6 +224,7 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
           </Marker>
         )}
 
+        {/* Markeri zadataka na platformi SREDI */}
         {tasksWithCoords.map((task) => (
           <Marker key={task.id} longitude={task.longitude} latitude={task.latitude} anchor="bottom">
             <div
@@ -206,6 +235,7 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
               onMouseLeave={scheduleClose}
               onFocus={() => openHover(task)}
               onBlur={scheduleClose}
+              onClick={() => handleMarkerClick(task)}
             >
               <MapPinCheckInsideIcon
                 className="size-8 text-primary drop-shadow-md shrink-0"
@@ -215,6 +245,7 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
           </Marker>
         ))}
 
+        {/* Popup za pregled zadatka */}
         {hovered && (
           <Popup
             longitude={hovered.longitude}

@@ -20,9 +20,10 @@ import { useParams, Link, useNavigate } from "react-router";
 import Map, { Marker } from "react-map-gl/mapbox";
 import { MAPBOX_ACCESS_TOKEN, MAPBOX_STYLE } from "../lib/mapbox";
 
+// AŽURIRANA KONFIGURACIJA STATUSA
 const STATUS_CONFIG = {
   open: { label: "Otvoreno", className: "badge-success" },
-  assigned: { label: "Dodijeljeno", className: "badge-warning" },
+  assigned: { label: "U izvršavanju", className: "badge-warning" }, // Promijenjeno sa "Dodijeljeno"
   completed: { label: "Završeno", className: "badge-neutral" },
   cancelled: { label: "Otkazano", className: "badge-error" },
 };
@@ -73,6 +74,9 @@ function TaskPage() {
   const lowestOffer = task.offers?.length
     ? Math.min(...task.offers.map((o) => o.price))
     : null;
+
+  // Provjera da li se još uvijek mogu slati ponude
+  const canAcceptOffers = task.status === "open";
 
   return (
     <div className="w-full max-w-none space-y-3 pb-6">
@@ -209,7 +213,7 @@ function TaskPage() {
             </div>
           )}
 
-          {/* PONUDE */}
+          {/* PONUDE — Vidljive samo ako je status OPEN ili ako je vlasnik prihvatio nekoga pa želi vidjeti historiju (ali se nove ne mogu slati) */}
           <div className="card bg-base-300">
             <div className="card-body p-4 sm:p-5">
               <OffersSection
@@ -217,13 +221,13 @@ function TaskPage() {
                 offers={task.offers}
                 currentUserId={userId}
                 posterId={task.posterId}
-                canOffer={task.status === "open"}
+                canOffer={canAcceptOffers} // Ovdje kontrolišemo prikaz forme za novu ponudu
               />
             </div>
           </div>
         </div>
 
-        {/* DESNA KOLONA — budžet + poster (uski stupac; pored lijeve ostaje uzak razmak za oglase) */}
+        {/* DESNA KOLONA */}
         <div className="min-w-0 space-y-3">
 
           {/* BUDŽET KARTICA */}
@@ -253,7 +257,7 @@ function TaskPage() {
               )}
 
               {/* Dugme za ponudu — samo ako nije vlasnik i status je open */}
-              {!isOwner && task.status === "open" && (
+              {!isOwner && canAcceptOffers && (
                 <button
                   className="btn btn-primary w-full mt-2"
                   onClick={() =>
@@ -264,10 +268,11 @@ function TaskPage() {
                 </button>
               )}
 
-              {task.status !== "open" && (
-                <div className="flex items-center gap-2 text-sm text-base-content/50 mt-1">
+              {/* Poruka ako zadatak nije dostupan */}
+              {!canAcceptOffers && (
+                <div className="flex items-center gap-2 text-sm text-warning mt-1 font-medium">
                   <CheckCircle2Icon className="size-4" />
-                  <span>Zadatak nije više dostupan</span>
+                  <span>Zadatak je u fazi izvršavanja</span>
                 </div>
               )}
             </div>
@@ -303,7 +308,6 @@ function TaskPage() {
                   </div>
                 </div>
 
-                {/* Ako poster ima reviews */}
                 {task.poster.reviews?.length > 0 && (
                   <div className="flex items-center gap-1 text-sm">
                     <StarIcon className="size-4 text-yellow-400 fill-yellow-400" />
@@ -322,13 +326,13 @@ function TaskPage() {
             </div>
           )}
 
-          {/* ASSIGNED TO — ako postoji */}
+          {/* IZVRŠITELJ (Dodijeljeno) — ako postoji */}
           {task.assignedTo && (
             <div className="card bg-base-300 border border-warning/30">
               <div className="card-body gap-2 p-4 sm:p-5">
                 <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide flex items-center gap-1">
                   <CheckCircle2Icon className="size-4 text-warning" />
-                  Dodijeljeno
+                  Izvršitelj
                 </h2>
                 <div className="flex items-center gap-3">
                   {task.assignedWorker?.imageUrl && (
@@ -341,9 +345,12 @@ function TaskPage() {
                       </div>
                     </div>
                   )}
-                  <p className="font-semibold text-sm">
-                    {task.assignedWorker?.ime} {task.assignedWorker?.prezime}
-                  </p>
+                  <div>
+                    <p className="font-semibold text-sm">
+                      {task.assignedWorker?.ime} {task.assignedWorker?.prezime}
+                    </p>
+                    <span className="text-[10px] badge badge-warning badge-outline h-auto py-0.5">Odabran</span>
+                  </div>
                 </div>
               </div>
             </div>

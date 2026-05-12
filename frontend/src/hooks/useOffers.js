@@ -20,12 +20,18 @@ export const useDeleteOffer = (taskId) => {
     },
   });
 };
+
 export const useAcceptOffer = (taskId) => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: acceptOffer,
+    mutationFn: async ({ offerId }) => {
+      return acceptOffer({ offerId });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["task", taskId] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["myTasks"] });
     },
   });
 };
