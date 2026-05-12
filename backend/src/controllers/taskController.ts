@@ -13,17 +13,17 @@ export const getAllTasks = async (req:Request,res:Response) => {
     }
 };
 
-export const getMyTasks = async (req:Request,res:Response) => {
-    try {
-        const {userId} = getAuth(req); 
-        if(!userId) return res.status(401).json({error:"Unauthorized"});
+export const getMyTasks = async (req: Request, res: Response) => {
+  try {
+    const { userId } = getAuth(req);
+    if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-        const tasks = await queries.getTasksByAssignedTo(userId);
-        res.status(200).json(tasks);
-    } catch (error) {
-        console.error("Error getting tasks:", error);
-        res.status(500).json({ error: "Failed to get task"});
-    }
+    const tasks = await queries.getTasksByPosterId(userId); // promijeni ovo
+    res.status(200).json(tasks);
+  } catch (error) {
+    console.error("Error getting tasks:", error);
+    res.status(500).json({ error: "Failed to get task" });
+  }
 };
 export const getTaskById = async (req:Request,res:Response) => {
     try {

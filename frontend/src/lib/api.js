@@ -17,11 +17,10 @@ export const getTaskById = async (id) => {
   return data;
 };
 
-export const getMyTasks = async () => {
-  const { data } = await api.get("/tasks/my");
+export const getMyTasks = async (userId) => {
+  const { data } = await api.get(`/tasks/user/${userId}`);
   return data;
 };
-
 export const createTask = async (taskData) => {
   const { data } = await api.post("/tasks", taskData);
   return data;
@@ -38,12 +37,21 @@ export const deleteTask = async (id) => {
 };
 
 // Ponude API
-export const createPonuda = async ({ taskId, content }) => {
-  const { data } = await api.post(`/ponude/${taskId}`, { content });
+export const createOffer = async ({ taskId, message, price }) => {
+  const { data } = await api.post(`/ponude/${taskId}`, { message, price });
   return data;
 };
 
-export const deletePonuda = async ({ ponudaId }) => {
-  const { data } = await api.delete(`/ponude/${ponudaId}`);
+export const deleteOffer = async ({ offerId }) => {
+  const { data } = await api.delete(`/ponude/${offerId}`);
+  return data;
+};
+export const acceptOffer = async ({ offerId }) => {
+  const { data } = await api.patch(`/ponude/${offerId}/accept`);
+  return data;
+};
+
+export const rejectOffer = async ({ offerId }) => {
+  const { data } = await api.patch(`/ponude/${offerId}/reject`);
   return data;
 };

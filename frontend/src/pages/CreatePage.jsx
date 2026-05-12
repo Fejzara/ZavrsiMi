@@ -1,100 +1,224 @@
 import { useState } from "react";
 import { useCreateTask } from "../hooks/useTasks";
-import {Link, useNavigate} from "react-router";
-import { ArrowLeftIcon, SparklesIcon, TypeIcon, ImageIcon, FileTextIcon, ClockIcon } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { ArrowLeftIcon, SparklesIcon, TypeIcon, FileTextIcon, ClockIcon, TagIcon, ChevronDownIcon } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import LocationPicker from "../components/LocationPicker";
+
+const KATEGORIJE_PO_GRUPAMA = [
+  {
+    grupa: "🏠 Kućni poslovi",
+    stavke: [
+      "Čišćenje kuće",
+      "Čišćenje prozora",
+      "Čišćenje tepiha",
+      "Čišćenje žljebova",
+      "Čišćenje garaže",
+      "Pranje auta",
+      "Peglanje odjeće",
+      "Pranje rublja",
+    ],
+  },
+  {
+    grupa: "🔨 Popravci & Montaža",
+    stavke: [
+      "Montaža namještaja",
+      "Popravci u kući",
+      "Bojanje zidova",
+      "Bojanje fasade",
+      "Postavljanje pločica",
+      "Popravak krova",
+      "Ugradnja vrata/prozora",
+      "Vodoinstalater",
+      "Električar",
+      "Klima uređaji",
+    ],
+  },
+  {
+    grupa: "🌿 Vrt & Vanjski prostor",
+    stavke: [
+      "Košenje trave",
+      "Uređenje vrta",
+      "Sadnja bilja",
+      "Čišćenje snijega",
+      "Sječa drva",
+      "Čišćenje bazena",
+      "Ugradnja ograde",
+      "Popločavanje",
+    ],
+  },
+  {
+    grupa: "🚚 Dostava & Transport",
+    stavke: [
+      "Dostava paketa",
+      "Prevoz stvari / Selidba",
+      "Kupovina namirnica",
+      "Dostava hrane",
+      "Prevoz osoba",
+    ],
+  },
+  {
+    grupa: "💻 IT & Digitalne usluge",
+    stavke: [
+      "Pomoć s računarom",
+      "Unos podataka",
+      "Web dizajn",
+      "Izrada aplikacije",
+      "Popravak telefona/laptopa",
+      "Podešavanje mreže",
+      "Grafički dizajn",
+      "Uređivanje videa/fotografija",
+    ],
+  },
+  {
+    grupa: "👶 Lični poslovi",
+    stavke: [
+      "Čuvanje djece",
+      "Čuvanje kućnih ljubimaca",
+      "Šetanje pasa",
+      "Njega starijih osoba",
+      "Podučavanje / Instrukcije",
+      "Osobni asistent",
+    ],
+  },
+  {
+    grupa: "📸 Kreativne usluge",
+    stavke: [
+      "Fotografija",
+      "Videosnimanje",
+      "Dizajn logotipa",
+      "Pisanje tekstova",
+      "Prevođenje",
+    ],
+  },
+  {
+    grupa: "🏗️ Građevinarstvo",
+    stavke: [
+      "Zidarski radovi",
+      "Armirački radovi",
+      "Stolarski radovi",
+      "Parketarstvo",
+      "Fasaderstvo",
+      "Krovopokrivački radovi",
+    ],
+  },
+  {
+    grupa: "🎉 Događaji",
+    stavke: [
+      "Organizacija proslave",
+      "Catering / Dostava hrane za events",
+      "DJ / Muzika",
+      "Dekoracija prostora",
+      "Čišćenje nakon eventi",
+    ],
+  },
+  {
+    grupa: "🔧 Ostalo",
+    stavke: ["Ostalo"],
+  },
+];
+
+// Flat lista za kompatibilnost (sve stavke)
+const SVE_KATEGORIJE = KATEGORIJE_PO_GRUPAMA.flatMap((g) => g.stavke);
+
 function CreatePage() {
   const navigate = useNavigate();
   const createTask = useCreateTask();
   const [formData, setFormData] = useState({
-  title: "",
-  description: "",
-  imageUrl: "",
-  dueDate: "",
-  category: "",
-  location: "",
-  latitude: null,
-  longitude: null,
-  budget: "",
-});
-const uploadImage = async (file) => {
-  const fileName = `${Date.now()}-${file.name}`;
-  
-  const { error } = await supabase.storage
-    .from("images")
-    .upload(fileName, file);
-
-  if (error) throw new Error(error.message);
-
-  const { data } = supabase.storage
-    .from("images")
-    .getPublicUrl(fileName);
-
-  return data.publicUrl;
-};
-const handleSubmit = (e) => {
-  e.preventDefault();
-  createTask.mutate({
-    ...formData,
-    budget: Number(formData.budget),
-    dueDate: formData.dueDate ? new Date(formData.dueDate) : null,
-  }, {
-    onSuccess: () => navigate("/"),
+    title: "",
+    description: "",
+    imageUrl: "",
+    dueDate: "",
+    category: "",
+    location: "",
+    latitude: null,
+    longitude: null,
+    budget: "",
   });
-};
 
-   return (
+  const uploadImage = async (file) => {
+    const fileName = `${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("images").upload(fileName, file);
+    if (error) throw new Error(error.message);
+    const { data } = supabase.storage.from("images").getPublicUrl(fileName);
+    return data.publicUrl;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    createTask.mutate(
+      {
+        ...formData,
+        budget: Number(formData.budget),
+        dueDate: formData.dueDate ? new Date(formData.dueDate) : null,
+      },
+      {
+        onSuccess: () => navigate("/"),
+      }
+    );
+  };
+
+  return (
     <div className="max-w-lg mx-auto">
       <Link to="/" className="btn btn-ghost btn-sm gap-1 mb-4">
-        <ArrowLeftIcon className="size-4" /> Back
+        <ArrowLeftIcon className="size-4" /> Nazad
       </Link>
 
       <div className="card bg-base-300">
         <div className="card-body">
           <h1 className="card-title">
             <SparklesIcon className="size-5 text-primary" />
-            New Task
+            Novi Zadatak
           </h1>
           <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-            {/* TITLE INPUT */}
+
+            {/* NASLOV */}
             <label className="input input-bordered flex items-center gap-2 bg-base-200">
               <TypeIcon className="size-4 text-base-content/50" />
               <input
                 type="text"
-                placeholder="Task title"
+                placeholder="Naslov zadatka"
                 className="grow"
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 required
               />
             </label>
-            {/* DATUM POČETKA I ZAVRŠETKA */}
-              <label className="input input-bordered flex items-center gap-2 bg-base-200 flex-1">
-                <ClockIcon className="size-4 text-base-content/50" />
-                <input
-                  type="date"
-                  placeholder="Datum završetka"
-                  className="grow"
-                  value={formData.dueDate}
-                  onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  required
-                />
-              </label>
-              {/* CATEGORY INPUT */}
-              <label className="input input-bordered flex items-center gap-2 bg-base-200">
-                <input
-                  type="text"
-                  placeholder="Kategorija (npr. Popravka, Dostava...)"
-                  className="grow"
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  required
-                />
-              </label>
 
-              {/* LOCATION INPUT */}
-              <LocationPicker
+            {/* DATUM */}
+            <label className="input input-bordered flex items-center gap-2 bg-base-200">
+              <ClockIcon className="size-4 text-base-content/50" />
+              <input
+                type="date"
+                className="grow"
+                value={formData.dueDate}
+                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                required
+              />
+            </label>
+
+            {/* KATEGORIJA - grupirana */}
+            <label className="flex items-center gap-2 bg-base-200 input input-bordered">
+              <TagIcon className="size-4 text-base-content/50 shrink-0" />
+              <select
+                className="grow bg-transparent focus:outline-none"
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                required
+              >
+                <option value="" disabled>Odaberi kategoriju</option>
+                {KATEGORIJE_PO_GRUPAMA.map((grupa) => (
+                  <optgroup key={grupa.grupa} label={grupa.grupa}>
+                    {grupa.stavke.map((kat) => (
+                      <option key={kat} value={kat}>{kat}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+
+            {/* LOKACIJA */}
+            <LocationPicker
               onLocationSelect={(location) => {
                 setFormData({
                   ...formData,
@@ -104,17 +228,22 @@ const handleSubmit = (e) => {
                 });
               }}
             />
-              <label className="input input-bordered flex items-center gap-2 bg-base-200">
+
+            {/* BUDŽET */}
+            <label className="input input-bordered flex items-center gap-2 bg-base-200">
+              <span className="text-base-content/50 font-semibold text-sm">KM</span>
               <input
                 type="number"
-                placeholder="Budžet (KM)"
+                placeholder="Budžet"
                 className="grow"
                 value={formData.budget}
                 onChange={(e) => setFormData({ ...formData, budget: Number(e.target.value) })}
                 required
+                min={0}
               />
             </label>
-             {/* IMG PREVIEW */}
+
+            {/* IMG PREVIEW */}
             {formData.imageUrl && (
               <div className="rounded-box overflow-hidden">
                 <img
@@ -125,11 +254,13 @@ const handleSubmit = (e) => {
                 />
               </div>
             )}
-                 <div className="form-control">
+
+            {/* OPIS */}
+            <div className="form-control">
               <div className="flex items-start gap-2 p-3 rounded-box bg-base-200 border border-base-300">
                 <FileTextIcon className="size-4 text-base-content/50 mt-1" />
                 <textarea
-                  placeholder="Description"
+                  placeholder="Opis zadatka — što više detalja, bolje ponude ćeš dobiti"
                   className="grow bg-transparent resize-none focus:outline-none min-h-24"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -138,9 +269,9 @@ const handleSubmit = (e) => {
               </div>
             </div>
 
-              {createTask.isError && (
+            {createTask.isError && (
               <div role="alert" className="alert alert-error alert-sm">
-                <span>Failed to create. Try again.</span>
+                <span>Greška pri kreiranju. Pokušaj ponovo.</span>
               </div>
             )}
 
@@ -152,16 +283,14 @@ const handleSubmit = (e) => {
               {createTask.isPending ? (
                 <span className="loading loading-spinner" />
               ) : (
-                "Create Task"
+                "Kreiraj zadatak"
               )}
             </button>
-
           </form>
         </div>
       </div>
     </div>
-);
-  
+  );
 }
 
-export default CreatePage
+export default CreatePage;

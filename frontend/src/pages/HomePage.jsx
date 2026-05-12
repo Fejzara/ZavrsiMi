@@ -3,7 +3,7 @@ import {PackageIcon, SparklesIcon} from "lucide-react";
 import { use } from "react";
 import {Link} from "react-router";
 import LoadingSpinner from "../components/LoadingSpinner"; 
-import { SignInButton } from "@clerk/react";
+import { SignInButton } from "@clerk/clerk-react";
 import TaskCard from "../components/TaskCard";
 function HomePage() {
   const {data: tasks, isLoading,error} = useTasks();

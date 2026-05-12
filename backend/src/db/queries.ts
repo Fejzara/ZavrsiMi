@@ -55,7 +55,17 @@ export const createTask = async (data: NewTask) => {
 };
 
 export const getTaskById = async (id: string) => {
-    return db.query.tasks.findFirst({ where: eq(tasks.id, id) });
+    return db.query.tasks.findFirst({ 
+        where: eq(tasks.id, id),
+        with: {
+            poster: true,
+            offers: {
+                with: {
+                    worker: true
+                }
+            }
+        }
+    });
 };
 export const getAllTasks = async () => {
     return db.query.tasks.findMany({

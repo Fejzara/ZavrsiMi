@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { MessageCircleIcon, MapPinIcon, ClockIcon } from "lucide-react";
+import { MessageCircleIcon, MapPinIcon, ClockIcon, TagIcon, CheckCircleIcon, CircleDotIcon, BanknoteIcon } from "lucide-react";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -13,81 +13,125 @@ L.Icon.Default.mergeOptions({
 
 const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
+const STATUS_CONFIG = {
+  open: { label: "Otvoreno", className: "badge-success" },
+  assigned: { label: "Dodijeljeno", className: "badge-warning" },
+  completed: { label: "Završeno", className: "badge-neutral" },
+  cancelled: { label: "Otkazano", className: "badge-error" },
+};
+
+function timeAgo(date) {
+  const diff = Date.now() - new Date(date).getTime();
+  const mins = Math.floor(diff / 60000);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  if (days > 0) return `prije ${days}d`;
+  if (hours > 0) return `prije ${hours}h`;
+  if (mins > 0) return `prije ${mins}min`;
+  return "upravo";
+}
+
 const TaskCard = ({ task }) => {
   const isNew = new Date(task.createdAt) > oneWeekAgo;
+  const statusConfig = STATUS_CONFIG[task.status] || STATUS_CONFIG.open;
 
   return (
     <Link
       to={`/task/${task.id}`}
-      className="card bg-base-300 hover:bg-base-200 transition-colors"
+      className="card bg-base-300 hover:bg-base-200 transition-all hover:shadow-lg border border-base-200 hover:border-primary/20 group"
     >
       {/* MAPA */}
-      {task.latitude && task.longitude && (
-        <figure className="px-4 pt-4">
-          <div className="rounded-xl overflow-hidden h-40 w-full pointer-events-none">
-            <MapContainer
-              center={[task.latitude, task.longitude]}
-              zoom={14}
-              style={{ height: "100%", width: "100%" }}
-              zoomControl={false}
-              dragging={false}
-              scrollWheelZoom={false}
-              attributionControl={false}
-            >
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-              <Marker position={[task.latitude, task.longitude]} />
-            </MapContainer>
-          </div>
-        </figure>
-      )}
+     
+      <div className="card-body p-4 gap-3">
 
-      <div className="card-body p-4">
-        <h2 className="card-title text-base">
+        {/* HEADER — status + novo + kategorija */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={`badge badge-sm ${statusConfig.className}`}>
+            {statusConfig.label}
+          </span>
+          {isNew && (
+            <span className="badge badge-secondary badge-sm">NOVO</span>
+          )}
+          {task.category && (
+            <span className="badge badge-ghost badge-sm gap-1">
+              <TagIcon className="size-3" />
+              {task.category}
+            </span>
+          )}
+        </div>
+
+        {/* NASLOV */}
+        <h2 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2">
           {task.title}
-          {isNew && <span className="badge badge-secondary badge-sm">NOVI</span>}
         </h2>
 
-        {/* LOKACIJA */}
-        {task.location && (
-          <div className="flex items-center gap-1 text-xs text-base-content/60">
-            <MapPinIcon className="size-3 shrink-0" />
-            <span className="line-clamp-1">{task.location}</span>
-          </div>
-        )}
+        {/* OPIS */}
+        <p className="text-sm text-base-content/60 line-clamp-2 leading-relaxed">
+          {task.description}
+        </p>
 
-        {/* DATUM ZAVRŠETKA */}
-        {task.dueDate && (
-          <div className="flex items-center gap-1 text-xs text-base-content/60">
-            <ClockIcon className="size-3 shrink-0" />
-            <span>
-              {new Date(task.dueDate).toLocaleDateString("bs-BA", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })}
+        {/* LOKACIJA + DATUM */}
+        <div className="flex flex-col gap-1">
+          {task.location && (
+            <div className="flex items-center gap-1.5 text-xs text-base-content/50">
+              <MapPinIcon className="size-3.5 shrink-0 text-primary/60" />
+              <span className="line-clamp-1">{task.location}</span>
+            </div>
+          )}
+          {task.dueDate && (
+            <div className="flex items-center gap-1.5 text-xs text-base-content/50">
+              <ClockIcon className="size-3.5 shrink-0" />
+              <span>
+                Rok:{" "}
+                {new Date(task.dueDate).toLocaleDateString("bs-BA", {
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="divider my-0"></div>
+
+        {/* FOOTER — budžet + poster + komentari + vrijeme */}
+        <div className="flex items-center justify-between gap-2">
+
+          {/* BUDŽET */}
+          <div className="flex items-center gap-1 text-primary font-bold text-base">
+            <BanknoteIcon className="size-4" />
+            <span>{task.budget} KM</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* POSTER */}
+            {task.poster && (
+              <div className="flex items-center gap-1.5">
+                <div className="avatar">
+                  <div className="w-6 rounded-full ring-1 ring-base-content/20">
+                    <img src={task.poster.imageUrl} alt={task.poster.ime} />
+                  </div>
+                </div>
+                <span className="text-xs text-base-content/50 hidden sm:block">
+                  {task.poster.ime}
+                </span>
+              </div>
+            )}
+
+            {/* KOMENTARI / PONUDE */}
+            {task.comments && (
+              <div className="flex items-center gap-1 text-base-content/40">
+                <MessageCircleIcon className="size-3.5" />
+                <span className="text-xs">{task.comments.length}</span>
+              </div>
+            )}
+
+            {/* VRIJEME POSTAVLJANJA */}
+            <span className="text-xs text-base-content/40">
+              {timeAgo(task.createdAt)}
             </span>
           </div>
-        )}
-
-        <p className="text-sm text-base-content/70 line-clamp-2">{task.description}</p>
-        <div className="divider my-1"></div>
-        <div className="flex items-center justify-between">
-          {task.poster && (
-            <div className="flex items-center gap-2">
-              <div className="avatar">
-                <div className="w-6 rounded-full ring-1 ring-primary">
-                  <img src={task.poster.imageUrl} alt={task.poster.ime} />
-                </div>
-              </div>
-              <span className="text-xs text-base-content/60">{task.poster.ime}</span>
-            </div>
-          )}
-          {task.comments && (
-            <div className="flex items-center gap-1 text-base-content/50">
-              <MessageCircleIcon className="size-3" />
-              <span className="text-xs">{task.comments.length}</span>
-            </div>
-          )}
         </div>
       </div>
     </Link>

@@ -1,4 +1,4 @@
-import { SignInButton, SignOutButton, SignUpButton, UserButton, useAuth } from "@clerk/react";
+import { SignInButton, SignOutButton, SignUpButton, UserButton, useAuth } from "@clerk/clerk-react";
 import { Link } from "react-router";
 import { PlusIcon, UserIcon, MapPinCheckInsideIcon } from "lucide-react";
 import ThemeSelector from "./ThemeSelector";
@@ -7,7 +7,7 @@ function Navbar() {
   const { isSignedIn } = useAuth();
 
   return (
-    <div className="navbar bg-base-300 shadow-md mb-4">
+    <div className="navbar bg-base-300 shadow-md mb-4 sticky top-0 z-50">
       <div className="max-w-5xl mx-auto w-full px-4 flex justify-between items-center">
         {/* LOGO - LEFT SIDE */}
         <div className="flex-1 flex items-center justify-between">
