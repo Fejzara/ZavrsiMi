@@ -35,9 +35,9 @@ export function useTaskSearch(tasks = [], filters) {
     // 3. Radijus filter — samo ako task ima lat/lng u bazi
     if (filters.radiusKm !== null && filters.userLat !== null && filters.userLng !== null) {
       result = result.filter((t) => {
-        if (t.lat == null || t.lng == null) return false;
+        if (t.latitude == null || t.longitude == null) return false;
         return (
-          haversineKm(filters.userLat, filters.userLng, t.lat, t.lng) <=
+          haversineKm(filters.userLat, filters.userLng, t.latitude, t.longitude) <=
           filters.radiusKm
         );
       });
