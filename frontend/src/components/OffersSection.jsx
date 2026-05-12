@@ -183,7 +183,7 @@ function OffersSection({
                            <span className="text-[10px] text-base-content/40">{timeAgo(offer.createdAt)}</span>
                         </div>
                       </div>
-                      <p className="text-xl font-bold text-success tabular-nums">{offer.price} KM</p>
+                      <p className="text-xl font-bold text-success text-right">{offer.price} KM</p>
                     </div>
 
                     <p className="mt-3 text-sm text-base-content/75 whitespace-pre-wrap">{offer.message}</p>

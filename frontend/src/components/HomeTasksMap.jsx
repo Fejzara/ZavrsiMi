@@ -84,9 +84,30 @@ function TaskHoverPreview({ task, onNavigate }) {
       onMouseLeave={onNavigate.scheduleClose}
     >
       <div className="card-body gap-1 p-3">
+  {/* Kontejner za bedževe koji ih reda horizontalno */}
+      <div className="flex flex-wrap items-center gap-2 mb-1">
         {task.category && (
-          <span className="badge badge-ghost badge-xs w-fit">{task.category}</span>
+          <span className="badge badge-primary badge-outline badge-xs px-1 py-1 h-auto">
+            {task.category}
+          </span>
         )}
+           {task.status==="open" && (
+          <span className="badge badge-success badge-outline badge-xs px-1 py-1 h-auto">
+            Otvoreno
+          </span>
+        )}
+        {task.status==="assigned" && (
+          <span className="badge badge-warning badge-outline badge-xs px-1 py-1 h-auto">
+            Dodijeljeno
+          </span>
+        )}
+        {task.status==="completed" && (
+          <span className="badge badge-error badge-outline badge-xs px-1 py-1 h-auto">
+            Završeno
+          </span>
+        )}
+      </div>
+        
         <h3 className="card-title text-sm leading-tight line-clamp-2">{task.title}</h3>
         {task.description && (
           <p className="text-xs text-base-content/60 line-clamp-2">{task.description}</p>

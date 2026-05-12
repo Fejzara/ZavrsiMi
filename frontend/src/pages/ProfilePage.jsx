@@ -70,9 +70,21 @@ const ProfilePage = () => {
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <span className="badge badge-primary badge-sm">{task.budget} KM</span>
-                    <span className={`badge badge-sm ${task.status === "open" ? "badge-success" : "badge-neutral"}`}>
-                      {task.status === "open" ? "Otvoreno" : task.status}
-                    </span>
+                    {task.status==="open" && (
+          <span className="badge badge-success badge-sm">
+            Otvoreno
+          </span>
+        )}
+        {task.status==="assigned" && (
+          <span className="badge badge-warning badge-sm">
+            Dodijeljeno
+          </span>
+        )}
+        {task.status==="completed" && (
+          <span className="badge badge-error badge-sm">
+            Završeno
+          </span>
+        )}
                   </div>
                 </div>
                 <div className="card-actions justify-end mt-2">
