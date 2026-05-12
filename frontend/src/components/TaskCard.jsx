@@ -20,12 +20,12 @@ function timeAgo(date) {
   if (mins > 0) return `prije ${mins}min`;
   return "upravo";
 }
-
 const TaskCard = ({ task }) => {
   const isNew = new Date(task.createdAt) > oneWeekAgo;
   const statusConfig = STATUS_CONFIG[task.status] || STATUS_CONFIG.open;
 
   return (
+    
     <Link
       to={`/task/${task.id}`}
       className="card bg-base-300 hover:bg-base-200 transition-all hover:shadow-lg border border-base-200 hover:border-primary/20 group"
@@ -49,7 +49,6 @@ const TaskCard = ({ task }) => {
             </span>
           )}
         </div>
-
         {/* NASLOV */}
         <h2 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors line-clamp-2">
           {task.title}
