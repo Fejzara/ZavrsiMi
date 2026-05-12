@@ -26,7 +26,6 @@ export default function SearchBar({ filters, onChange, categories }) {
   const handleRadius = (km) => {
     onChange((prev) => ({ ...prev, radiusKm: km }));
 
-    // Traži lokaciju ako je odabran radijus a nemamo koordinate
     if (km !== null && filters.userLat === null) {
       navigator.geolocation?.getCurrentPosition(
         (pos) => {

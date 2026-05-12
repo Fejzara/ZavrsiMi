@@ -1,14 +1,8 @@
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
-import { useState, useEffect } from "react";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
+import { useState, useEffect, useRef } from "react";
+import Map, { Marker } from "react-map-gl/mapbox";
+import { MapPinCheckInsideIcon } from "lucide-react";
+import { MAPBOX_ACCESS_TOKEN, MAPBOX_STYLE } from "../lib/mapbox";
+import MapboxTokenHint from "./MapboxTokenHint";
 
 const formatAddress = (data) => {
   const city = data.address?.city || data.address?.town || data.address?.village || "";
@@ -20,54 +14,44 @@ const formatAddress = (data) => {
   return data.display_name;
 };
 
-function MapCenterSetter({ center }) {
-  const map = useMap();
-  useEffect(() => {
-    map.flyTo(center, 13);
-  }, [center]);
-  return null;
-}
-
-function MarkerPicker({ onLocationSelect, setPosition }) {
-  useMapEvents({
-    click(e) {
-      setPosition({ lat: e.latlng.lat, lng: e.latlng.lng });
-      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${e.latlng.lat}&lon=${e.latlng.lng}&format=json`)
-        .then((res) => res.json())
-        .then((data) => {
-          onLocationSelect({
-            lat: e.latlng.lat,
-            lng: e.latlng.lng,
-            address: formatAddress(data),
-          });
-        });
-    },
-  });
-  return null;
-}
+const DEFAULT_CENTER = { lat: 43.8563, lng: 18.4131 };
 
 function LocationPicker({ onLocationSelect }) {
+  const mapRef = useRef(null);
+  const skipNextFlyRef = useRef(true);
+
   const [position, setPosition] = useState(null);
   const [selected, setSelected] = useState(null);
-  const [center, setCenter] = useState([43.8563, 18.4131]);
-  const [loading, setLoading] = useState(true);
+  const [center, setCenter] = useState(DEFAULT_CENTER);
+  const [loading, setLoading] = useState(
+    () => typeof navigator !== "undefined" && !!navigator.geolocation
+  );
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          setCenter([latitude, longitude]);
-          setPosition({ lat: latitude, lng: longitude });
-          setLoading(false);
-        },
-        () => setLoading(false)
-      );
-    } else {
-      setLoading(false);
-    }
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCenter({ lat, lng });
+        setPosition({ lat, lng });
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
   }, []);
+
+  useEffect(() => {
+    if (loading || !MAPBOX_ACCESS_TOKEN) return;
+    const map = mapRef.current;
+    if (!map) return;
+    if (skipNextFlyRef.current) {
+      skipNextFlyRef.current = false;
+      return;
+    }
+    map.flyTo({ center: [center.lng, center.lat], zoom: 13, duration: 900 });
+  }, [center.lat, center.lng, loading]);
 
   const handleSearch = async () => {
     if (!query) return;
@@ -76,13 +60,14 @@ function LocationPicker({ onLocationSelect }) {
     );
     const data = await res.json();
     if (data.length > 0) {
-      const { lat, lon } = data[0];
-      const newPos = { lat: parseFloat(lat), lng: parseFloat(lon) };
-      setCenter([parseFloat(lat), parseFloat(lon)]);
+      const lat = parseFloat(data[0].lat);
+      const lng = parseFloat(data[0].lon);
+      const newPos = { lat, lng };
+      setCenter(newPos);
       setPosition(newPos);
       const location = {
-        lat: parseFloat(lat),
-        lng: parseFloat(lon),
+        lat,
+        lng,
         address: formatAddress(data[0]),
       };
       setSelected(location);
@@ -96,11 +81,47 @@ function LocationPicker({ onLocationSelect }) {
     onLocationSelect(location);
   };
 
+  const handleMapClick = (e) => {
+    const { lng, lat } = e.lngLat;
+    setPosition({ lat, lng });
+    fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        handleSelect({
+          lat,
+          lng,
+          address: formatAddress(data),
+        });
+      });
+  };
+
   if (loading) return <div className="skeleton h-48 w-full rounded-xl" />;
+
+  if (!MAPBOX_ACCESS_TOKEN) {
+    return (
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Pretraži ulicu ili mjesto..."
+            className="input input-bordered input-sm flex-1"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+          />
+          <button type="button" className="btn btn-sm btn-primary" onClick={handleSearch}>
+            Traži
+          </button>
+        </div>
+        <MapboxTokenHint />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2">
-      {/* SEARCH BOX */}
       <div className="flex gap-2">
         <input
           type="text"
@@ -115,23 +136,32 @@ function LocationPicker({ onLocationSelect }) {
         </button>
       </div>
 
-      {/* MAPA */}
-      <MapContainer
-        center={center}
-        zoom={13}
-        style={{ height: "200px", width: "100%" }}
-        className="rounded-xl overflow-hidden"
-      >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <MapCenterSetter center={center} />
-        <MarkerPicker onLocationSelect={handleSelect} setPosition={setPosition} />
-        {position && <Marker position={[position.lat, position.lng]} />}
-      </MapContainer>
+      <div className="h-[200px] w-full overflow-hidden rounded-xl">
+        <Map
+          ref={mapRef}
+          mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+          mapStyle={MAPBOX_STYLE}
+          initialViewState={{
+            longitude: center.lng,
+            latitude: center.lat,
+            zoom: 13,
+          }}
+          style={{ width: "100%", height: "100%" }}
+          onClick={handleMapClick}
+        >
+          {position && (
+            <Marker longitude={position.lng} latitude={position.lat} anchor="bottom">
+              <MapPinCheckInsideIcon
+                className="size-8 text-primary drop-shadow-md shrink-0"
+                strokeWidth={2.25}
+              />
+            </Marker>
+          )}
+        </Map>
+      </div>
 
       {selected && (
-        <p className="text-xs text-base-content/60">
-          📍 {selected.address}
-        </p>
+        <p className="text-xs text-base-content/60">📍 {selected.address}</p>
       )}
     </div>
   );

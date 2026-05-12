@@ -4,28 +4,21 @@ import {
   Trash2Icon,
   CalendarIcon,
   MapPinIcon,
+  MapPinCheckInsideIcon,
   TagIcon,
   BanknoteIcon,
   ClockIcon,
   CheckCircle2Icon,
-  UserIcon,
   StarIcon,
 } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
 import OffersSection from "../components/OffersSection";
+import MapboxTokenHint from "../components/MapboxTokenHint";
 import { useAuth } from "@clerk/clerk-react";
 import { useTask, useDeleteTask } from "../hooks/useTasks";
 import { useParams, Link, useNavigate } from "react-router";
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
-import L from "leaflet";
-
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
+import Map, { Marker } from "react-map-gl/mapbox";
+import { MAPBOX_ACCESS_TOKEN, MAPBOX_STYLE } from "../lib/mapbox";
 
 const STATUS_CONFIG = {
   open: { label: "Otvoreno", className: "badge-success" },
@@ -82,10 +75,10 @@ function TaskPage() {
     : null;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full max-w-none space-y-3 pb-6">
 
       {/* TOP NAV */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <Link to="/" className="btn btn-ghost btn-sm gap-1">
           <ArrowLeftIcon className="size-4" /> Nazad
         </Link>
@@ -110,14 +103,14 @@ function TaskPage() {
         )}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 lg:grid-cols-[1fr_minmax(17rem,19rem)] xl:grid-cols-[1fr_minmax(18rem,20rem)]">
 
         {/* LIJEVA KOLONA — glavne info */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="min-w-0 space-y-3">
 
           {/* NASLOV KARTICA */}
           <div className="card bg-base-300">
-            <div className="card-body gap-3">
+            <div className="card-body gap-3 p-4 sm:p-5">
 
               {/* Status + kategorija */}
               <div className="flex flex-wrap gap-2">
@@ -135,7 +128,7 @@ function TaskPage() {
               <h1 className="text-2xl font-bold leading-snug">{task.title}</h1>
 
               {/* Meta info */}
-              <div className="flex flex-wrap gap-4 text-sm text-base-content/60">
+              <div className="flex flex-wrap gap-x-3 gap-y-2 text-sm text-base-content/60">
                 {task.location && (
                   <div className="flex items-center gap-1.5">
                     <MapPinIcon className="size-4 text-primary/70" />
@@ -176,23 +169,38 @@ function TaskPage() {
           {/* MAPA */}
           {task.latitude && task.longitude && (
             <div className="card bg-base-300">
-              <div className="card-body p-4">
+              <div className="card-body gap-2 p-4 sm:p-5">
                 <h2 className="font-semibold mb-2 flex items-center gap-2">
                   <MapPinIcon className="size-4 text-primary" />
                   Lokacija
                 </h2>
                 <div className="rounded-xl overflow-hidden h-56 w-full">
-                  <MapContainer
-                    center={[task.latitude, task.longitude]}
-                    zoom={14}
-                    style={{ height: "100%", width: "100%" }}
-                    zoomControl={true}
-                    scrollWheelZoom={false}
-                    attributionControl={false}
-                  >
-                    <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-                    <Marker position={[task.latitude, task.longitude]} />
-                  </MapContainer>
+                  {MAPBOX_ACCESS_TOKEN ? (
+                    <Map
+                      mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+                      mapStyle={MAPBOX_STYLE}
+                      initialViewState={{
+                        longitude: task.longitude,
+                        latitude: task.latitude,
+                        zoom: 14,
+                      }}
+                      style={{ width: "100%", height: "100%" }}
+                      scrollZoom={false}
+                    >
+                      <Marker
+                        longitude={task.longitude}
+                        latitude={task.latitude}
+                        anchor="bottom"
+                      >
+                        <MapPinCheckInsideIcon
+                          className="size-9 text-primary drop-shadow-md shrink-0"
+                          strokeWidth={2.25}
+                        />
+                      </Marker>
+                    </Map>
+                  ) : (
+                    <MapboxTokenHint />
+                  )}
                 </div>
                 {task.location && (
                   <p className="text-sm text-base-content/60 mt-2">{task.location}</p>
@@ -203,23 +211,24 @@ function TaskPage() {
 
           {/* PONUDE */}
           <div className="card bg-base-300">
-            <div className="card-body">
+            <div className="card-body p-4 sm:p-5">
               <OffersSection
                 taskId={id}
                 offers={task.offers}
                 currentUserId={userId}
                 posterId={task.posterId}
+                canOffer={task.status === "open"}
               />
             </div>
           </div>
         </div>
 
-        {/* DESNA KOLONA — budžet + poster */}
-        <div className="space-y-4">
+        {/* DESNA KOLONA — budžet + poster (uski stupac; pored lijeve ostaje uzak razmak za oglase) */}
+        <div className="min-w-0 space-y-3">
 
           {/* BUDŽET KARTICA */}
           <div className="card bg-base-300 border border-primary/20">
-            <div className="card-body gap-3">
+            <div className="card-body gap-3 p-4 sm:p-5">
               <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide">
                 Budžet
               </h2>
@@ -267,7 +276,7 @@ function TaskPage() {
           {/* POSTER KARTICA */}
           {task.poster && (
             <div className="card bg-base-300">
-              <div className="card-body gap-3">
+              <div className="card-body gap-3 p-4 sm:p-5">
                 <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide">
                   Objavio
                 </h2>
@@ -316,7 +325,7 @@ function TaskPage() {
           {/* ASSIGNED TO — ako postoji */}
           {task.assignedTo && (
             <div className="card bg-base-300 border border-warning/30">
-              <div className="card-body gap-2">
+              <div className="card-body gap-2 p-4 sm:p-5">
                 <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide flex items-center gap-1">
                   <CheckCircle2Icon className="size-4 text-warning" />
                   Dodijeljeno

@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/clerk-react";
-import { Routes, Route, Navigate } from "react-router";
+import { Routes, Route, Navigate, useLocation } from "react-router";
 import { useEffect } from "react";
 import HomePage from "./pages/HomePage";
 import TaskPage from "./pages/TaskPage";
@@ -12,9 +12,14 @@ import useUserSync from "./hooks/useUserSync";
 import { setupAxiosInterceptors } from "./lib/axios";
 
 function App() {
+  const { pathname } = useLocation();
   const { isClerkLoaded, isSignedIn } = useAuthReq();
   const { getToken } = useAuth();
   useUserSync();
+  const mainMaxWidth =
+    pathname === "/" || pathname.startsWith("/task/")
+      ? "max-w-screen-2xl"
+      : "max-w-2xl";
 
   useEffect(() => {
     setupAxiosInterceptors(getToken);
@@ -25,7 +30,7 @@ function App() {
   return (
     <div className="min-h-screen bg-base-100">
       <Navbar />
-      <main className="max-w-2xl mx-auto px-4 py-8">
+      <main className={`${mainMaxWidth} w-full mx-auto px-4 sm:px-6 lg:px-8 py-8`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/task/:id" element={<TaskPage />} />
