@@ -130,6 +130,8 @@ function CreatePage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+     console.log("dueDate vrijednost:", formData.dueDate);
+  console.log("dueDate kao Date:", new Date(formData.dueDate));
     createTask.mutate(
       {
         ...formData,

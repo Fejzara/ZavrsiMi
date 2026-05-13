@@ -188,10 +188,46 @@ export const getAllBadges = async () => {
 export const createUserBadge = async (data: NewUserBadge) => {
     const [userBadge] = await db.insert(userBadges).values(data).returning();
     return userBadge;
-};
 
+//     Drizzle automatski generiše `NewUserBadge` tip iz tvoje scheme:
+
+// ```ts
+// export type NewUserBadge = typeof userBadges.$inferInsert;
+// ```
+
+// `$inferInsert` gleda u `userBadges` tabelu i kreira tip sa svim kolonama koje su potrebne za insert. Tvoja tabela ima:
+
+// ```ts
+// export const userBadges = pgTable("user_badges", {
+//   id: uuid("id").defaultRandom().primaryKey(),  // opcionalno - baza sama generiše
+//   userId: text("user_id").notNull(),            // obavezno
+//   badgeId: uuid("badge_id").notNull(),          // obavezno
+//   earnedAt: timestamp("earned_at").defaultNow() // opcionalno - baza sama generiše
+// });
+// ```
+
+// Pa `NewUserBadge` izgleda ovako:
+// ```ts
+// {
+//   userId: string;   // obavezno
+//   badgeId: string;  // obavezno
+//   id?: string;      // opcionalno
+//   earnedAt?: Date;  // opcionalno
+// }
+// ```
+
+// Kada TypeScript vidi `data: NewUserBadge` — zna tačno koja polja su obavezna i koja su opcionalna. Ako zaboraviš `userId` ili `badgeId`, TypeScript će ti javiti grešku još prije nego pokreneš kod.
+}; // ovo mi sluzi da dodjelim badge korisniku.
+export const deleteUserBadge = async (id:string) => {
+    const [userBadge] = await db.delete(userBadges).where(eq(userBadges.id,id)).returning();
+    return userBadge;
+} // ovo mi sluzi da izbrisem vezu odredjenog korisnika sa badgeom,tj da mu skinem badge.
 export const getUserBadgesByUserId = async (userId: string) => {
-    return db.query.userBadges.findMany({ where: eq(userBadges.userId, userId) });
+    return db.query.userBadges.findMany({ 
+        where: eq(userBadges.userId, userId),
+    with: { badge: true}
+    //Ovo koristimo isto ko u C# npr .Include da mozemo da koristimo i atribute tabele badge koja je povezana sa tim korisnikom preko manytomany veze userBadges
+});
 };
 
 

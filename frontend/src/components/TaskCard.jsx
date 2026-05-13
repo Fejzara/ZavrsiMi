@@ -89,6 +89,7 @@ const TaskCard = ({ task }) => {
 
           {/* BUDŽET */}
           <div className="flex items-center gap-1 text-primary font-bold text-base">
+            <div className="flex items-center gap-1 font-medium text-zinc-400 opacity-70">Budžet:</div>
             <BanknoteIcon className="size-4" />
             <span>{task.budget} KM</span>
           </div>

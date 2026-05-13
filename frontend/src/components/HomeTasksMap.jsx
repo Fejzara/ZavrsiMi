@@ -17,9 +17,9 @@ const BIH_BOUNDS = [
 
 const DEFAULT_VIEW = {
   // Povećavamo latitude (idemo sjevernije) i blago smanjujemo longitude (idemo zapadnije)
-  longitude: 17.65, 
+  longitude: 10.65, 
   latitude: 44.35, 
-  zoom: 7.4, // Blago povećan zoom da BiH bolje popuni okvir
+  zoom: 8, // Blago povećan zoom da BiH bolje popuni okvir
 };
 
 // Funkcija za izračunavanje granica na osnovu markera (zadržana tvoja logika)

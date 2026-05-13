@@ -127,7 +127,7 @@ function HomePage() {
       )}
 
       {/* 2. SEARCH BAR - Direktno iznad sadržaja bez naslova */}
-      <div className="w-full">
+      <div className="w-full -mt-8">
         <SearchBar filters={filters} onChange={setFilters} categories={categories} />
       </div>
 

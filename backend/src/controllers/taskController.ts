@@ -18,7 +18,7 @@ export const getMyTasks = async (req: Request, res: Response) => {
     const { userId } = getAuth(req);
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-    const tasks = await queries.getTasksByPosterId(userId); // promijeni ovo
+    const tasks = await queries.getTasksByPosterId(userId); 
     res.status(200).json(tasks);
   } catch (error) {
     console.error("Error getting tasks:", error);
