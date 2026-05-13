@@ -266,13 +266,19 @@ function CreatePage() {
                             </div>
                             <p className="text-[10px] leading-snug text-base-content/50">
                               Prosjek budžeta ({formatBrojZadataka(catStats.count)}).
+                              <hr></hr>
+                              <p className="text-[10px] leading-snug text-base-content/60 mt-1">
+                            Prikaz je informativnog karaktera i nije potrebno da se strogo pridržavate ovog iznosa prilikom postavljanja svog budžeta.
+                          </p>
                             </p>
                           </>
                         ) : (
                           <p className="text-[11px] leading-snug text-base-content/60">
                             Nema zadataka u ovoj kategoriji — prosjek nije dostupan.
                           </p>
-                        )}
+
+                        )
+                        }
                       </div>
                     </div>
                   </aside>
