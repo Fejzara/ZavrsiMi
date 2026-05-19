@@ -16,10 +16,9 @@ const BIH_BOUNDS = [
 ];
 
 const DEFAULT_VIEW = {
-  // Povećavamo latitude (idemo sjevernije) i blago smanjujemo longitude (idemo zapadnije)
-  longitude: 10.65, 
-  latitude: 44.35, 
-  zoom: 8, // Blago povećan zoom da BiH bolje popuni okvir
+    longitude: 17.83, // Sredina BiH (istok-zapad)
+    latitude: 44.15,  // Sredina BiH (sjever-jug)
+    zoom: 7,          // 7 ili 8 je idealno da se vidi cijela BiH
 };
 
 // Funkcija za izračunavanje granica na osnovu markera (zadržana tvoja logika)
@@ -258,10 +257,18 @@ export default function HomeTasksMap({ tasks, userLat, userLng, variant = "defau
               onBlur={scheduleClose}
               onClick={() => handleMarkerClick(task)}
             >
+            {task.status === "open" && (
               <MapPinCheckInsideIcon
-                className="size-8 text-primary drop-shadow-md shrink-0"
+                className="size-8 text-green-500 drop-shadow-md shrink-0"
                 strokeWidth={2.25}
               />
+            )}
+            {task.status === "assigned" && (
+              <MapPinCheckInsideIcon
+                className="size-8 text-yellow-300 drop-shadow-md shrink-0"
+                strokeWidth={2.25}
+              />
+            )}
             </div>
           </Marker>
         ))}

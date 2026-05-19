@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth, SignInButton } from "@clerk/clerk-react";
 import { useCreateOffer, useDeleteOffer, useAcceptOffer, useRejectOffer } from "../hooks/useOffers";
+import UserBadges from "./UserBadges";
 import {
   SendIcon,
   Trash2Icon,
@@ -9,6 +10,7 @@ import {
   CheckIcon,
   XIcon,
   ClockIcon,
+  User,
 } from "lucide-react";
 
 function timeAgo(date) {
@@ -154,7 +156,7 @@ function OffersSection({
         </form>
       )}
 
-      <div className="space-y-3 max-h-[min(70vh,520px)] overflow-y-auto pr-1">
+      <div className="space-y-3 max-h-[min(70vh,520px)] overflow-y-auto pr-1 pt-3">
         {sortedOffers.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-base-content/15 bg-base-200/20 py-14 text-center">
             <p className="text-sm font-medium text-base-content/60">Još nema ponuda</p>
@@ -168,7 +170,7 @@ function OffersSection({
             return (
               <article key={offer.id} className="rounded-2xl border border-base-content/8 bg-base-100 p-4 shadow-sm">
                 <div className="flex gap-4">
-                  <div className="avatar shrink-0">
+                  <div className="avatar shrink-0"> 
                     <div className="w-12 h-12 rounded-full ring-2 ring-base-200 ring-offset-2">
                       <img src={offer.worker?.imageUrl} alt="" className="object-cover" />
                     </div>
@@ -176,12 +178,19 @@ function OffersSection({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-semibold text-base-content">{workerName}</p>
-                        <div className="flex gap-2 items-center mt-1">
+                      <div className="flex-1">    
+                      <div className="flex items-center gap-2">
+                      {/* Izbaci flex-grow / grow odavde */}
+                      <p className="font-semibold text-base-content flex-none">
+                        {workerName}
+                      </p>
+                      <UserBadges userId={offer.workerId} />
+                    </div>
+                        <div className="flex gap-2 items-center mt-1 mb-2">
                            <span className={`badge badge-sm ${meta.className}`}>{meta.label}</span>
                            <span className="text-[10px] text-base-content/40">{timeAgo(offer.createdAt)}</span>
                         </div>
+            
                       </div>
                       <p className="text-xl font-bold text-success text-right">{offer.price} KM</p>
                     </div>

@@ -14,6 +14,7 @@ import {
 import LoadingSpinner from "../components/LoadingSpinner";
 import OffersSection from "../components/OffersSection";
 import MapboxTokenHint from "../components/MapboxTokenHint";
+import UserBadges from "../components/UserBadges";
 import { useAuth } from "@clerk/clerk-react";
 import { useTask, useDeleteTask } from "../hooks/useTasks";
 import { useParams, Link, useNavigate } from "react-router";
@@ -298,17 +299,18 @@ function TaskPage() {
                       />
                     </div>
                   </div>
-                  <div>
+                  <div className="flex-1">
                     <p className="font-semibold">
                       {task.poster.ime} {task.poster.prezime}
                     </p>
-                    <p className="text-xs text-base-content/50">
+                    <p className="text-xs text-base-content/50 mb-2">
                       Član od{" "}
                       {new Date(task.poster.createdAt).toLocaleDateString("bs-BA", {
                         month: "long",
                         year: "numeric",
                       })}
                     </p>
+                    <UserBadges userId={task.poster.id} />
                   </div>
                 </div>
 
@@ -353,7 +355,7 @@ function TaskPage() {
                     <p className="font-semibold text-sm">
                       {task.assignedWorker?.ime} {task.assignedWorker?.prezime}
                     </p>
-                    <span className="text-[10px] badge badge-warning badge-outline h-auto py-0.5">Odabran</span>
+                    <span className="text-[10px] badge badge-warning badge-outline h-auto py-0.5 mb-2">Odabran</span>
                   </div>
                 </div>
               </div>

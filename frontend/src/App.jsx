@@ -6,6 +6,7 @@ import TaskPage from "./pages/TaskPage";
 import ProfilePage from "./pages/ProfilePage";
 import CreatePage from "./pages/CreatePage";
 import EditTaskPage from "./pages/EditTaskPage";
+import AdminBadgesPage from "./pages/AdminBadgesPage";
 import Navbar from "./components/Navbar";
 import useAuthReq from "./hooks/useAuthReq";
 import useUserSync from "./hooks/useUserSync";
@@ -37,6 +38,7 @@ function App() {
           <Route path="/profile" element={isSignedIn ? <ProfilePage /> : <Navigate to="/" />} />
           <Route path="/create" element={isSignedIn ? <CreatePage /> : <Navigate to="/" />} />
           <Route path="/edit/:id" element={<EditTaskPage />} />
+          <Route path="/admin/badges" element={isSignedIn ? <AdminBadgesPage /> : <Navigate to="/" />} />
         </Routes>
       </main>
     </div>

@@ -219,7 +219,7 @@ export const createUserBadge = async (data: NewUserBadge) => {
 // Kada TypeScript vidi `data: NewUserBadge` — zna tačno koja polja su obavezna i koja su opcionalna. Ako zaboraviš `userId` ili `badgeId`, TypeScript će ti javiti grešku još prije nego pokreneš kod.
 }; // ovo mi sluzi da dodjelim badge korisniku.
 export const deleteUserBadge = async (id:string) => {
-    const [userBadge] = await db.delete(userBadges).where(eq(userBadges.id,id)).returning();
+    const [userBadge] = await db.delete(userBadges).where(eq(userBadges.id, id)).returning();
     return userBadge;
 } // ovo mi sluzi da izbrisem vezu odredjenog korisnika sa badgeom,tj da mu skinem badge.
 export const getUserBadgesByUserId = async (userId: string) => {

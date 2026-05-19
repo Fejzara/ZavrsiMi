@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { MessageCircleIcon, MapPinIcon, ClockIcon, TagIcon, BanknoteIcon } from "lucide-react";
+import UserBadges from "./UserBadges";
 
 const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
@@ -107,9 +108,11 @@ const TaskCard = ({ task }) => {
                     <img src={task.poster.imageUrl} alt={task.poster.ime} />
                   </div>
                 </div>
-                <span className="text-xs text-base-content/50 hidden sm:block">
-                  {task.poster.ime}
-                </span>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-xs text-base-content/50 hidden sm:block">
+                    {task.poster.ime}
+                  </span>
+                </div>
               </div>
             )}
 

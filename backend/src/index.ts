@@ -8,6 +8,7 @@ import taskRoutes from "./routes/taskRoutes";
 import recenzijaRoutes from "./routes/recenzijaRoutes";
 import ponudaRoutes from "./routes/ponudaRoutes";
 import paymentRoutes from "./routes/paymentRoutes";
+import userbadgesRoutes from "./routes/userbadgesRoutes";
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.get("/", (req, res) => {
            recenzije: "/api/recenzije",
            ponude: "/api/ponude",
            payments: "/api/payments",
+           userbadges: "/api/userbadges",
        }
    });
 });
@@ -39,6 +41,7 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/recenzije", recenzijaRoutes);
 app.use("/api/ponude", ponudaRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/userbadges", userbadgesRoutes);
 
 app.listen(ENV.PORT, () => {
   console.log(`Server is running on port ${ENV.PORT}`);

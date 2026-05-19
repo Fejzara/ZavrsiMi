@@ -1,10 +1,36 @@
 import { SignInButton, SignOutButton, SignUpButton, UserButton, useAuth } from "@clerk/clerk-react";
 import { Link } from "react-router";
-import { PlusIcon, UserIcon, MapPinCheckInsideIcon } from "lucide-react";
+import { PlusIcon, UserIcon, MapPinCheckInsideIcon, ShieldIcon } from "lucide-react";
 import ThemeSelector from "./ThemeSelector";
+import { useEffect, useState } from "react";
+import { getCurrentUser } from "../lib/api";
 
 function Navbar() {
   const { isSignedIn } = useAuth();
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isSignedIn) {
+      setLoading(false);
+      return;
+    }
+
+    const fetchUser = async () => {
+      try {
+        const userData = await getCurrentUser();
+        setUser(userData);
+      } catch (err) {
+        console.error("Error fetching user:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, [isSignedIn]);
+
+  const isAdmin = user?.admin || false;
 
   return (
     <div className="navbar bg-base-300 shadow-md mb-4 sticky top-0 z-50">
@@ -24,6 +50,12 @@ function Navbar() {
                   <PlusIcon className="size-4" />
                   <span className="hidden sm:inline">Novi zadatak</span>
                 </Link>
+                {isAdmin && (
+                  <Link to="/admin/badges" className="btn btn-ghost btn-sm gap-1 text-warning">
+                    <ShieldIcon className="size-4" />
+                    <span className="hidden sm:inline">Admin</span>
+                  </Link>
+                )}
                 <Link to="/profile" className="btn btn-ghost btn-sm gap-1">
                   <UserIcon className="size-4" />
                   <span className="hidden sm:inline">Pogledaj profil</span>

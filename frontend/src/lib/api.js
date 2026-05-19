@@ -6,6 +6,11 @@ export const syncUser = async (userData) => {
   return data;
 };
 
+export const getCurrentUser = async () => {
+  const { data } = await api.get("/users/me");
+  return data;
+};
+
 // Tasks API
 export const getAllTasks = async () => {
   const { data } = await api.get("/tasks");
@@ -53,5 +58,26 @@ export const acceptOffer = async ({ offerId }) => {
 
 export const rejectOffer = async ({ offerId }) => {
   const { data } = await api.patch(`/ponude/${offerId}/reject`);
+  return data;
+};
+
+// Badges API
+export const getAllBadges = async () => {
+  const { data } = await api.get("/userbadges");
+  return data;
+};
+
+export const getUserBadges = async (userId) => {
+  const { data } = await api.get(`/userbadges/user/${userId}`);
+  return data;
+};
+
+export const assignBadgeToUser = async (userId, badgeId) => {
+  const { data } = await api.post("/userbadges/assign", { userId, badgeId });
+  return data;
+};
+
+export const removeBadgeFromUser = async (userBadgeId) => {
+  const { data } = await api.delete(`/userbadges/${userBadgeId}`);
   return data;
 };
