@@ -13,6 +13,7 @@ router.post("/", requireAuth(), taskController.createTask);
 router.put("/:id", requireAuth(), taskController.updateTask);
 router.get("/user/:userId", requireAuth(), taskController.getMyTasks);
 router.delete("/:id", requireAuth(), taskController.deleteTask);
+router.put("/:id/complete", requireAuth(), taskController.completeTask);
 export default router;
 
 

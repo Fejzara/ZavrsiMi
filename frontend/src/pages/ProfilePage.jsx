@@ -1,19 +1,23 @@
 import { Link, useNavigate } from "react-router";
-import { useMyTasks, useDeleteTask } from "../hooks/useTasks";
+import { useMyTasks, useDeleteTask, useCompleteTask } from "../hooks/useTasks";
 import LoadingSpinner from "../components/LoadingSpinner";
-import { PlusIcon, ClipboardListIcon, EyeIcon, EditIcon, Trash2Icon, MapPinIcon, ClockIcon } from "lucide-react";
+import { PlusIcon, ClipboardListIcon, EyeIcon, EditIcon, Trash2Icon, MapPinIcon, ClockIcon,ClipboardCheckIcon } from "lucide-react";
 
 const ProfilePage = () => {
   const navigate = useNavigate();
  const { data: tasks = [], isLoading } = useMyTasks();
   const deleteTask = useDeleteTask();
+  const completeTask=useCompleteTask();
 
   const handleDelete = (id) => {
     if (confirm("Obriši ovaj zadatak?")) deleteTask.mutate(id);
   };
+  const handleComplete = (id) => {
+  if (confirm("Završi ovaj zadatak?")) completeTask.mutate({ id });
+};
 
   if (isLoading) return <LoadingSpinner />;
-
+  
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -47,8 +51,10 @@ const ProfilePage = () => {
           </div>
         </div>
       ) : (
+        
         <div className="grid gap-4">
           {tasks.map((task) => (
+            
             <div key={task.id} className="card bg-base-300">
               <div className="card-body p-4">
                 <div className="flex items-start justify-between">
@@ -75,6 +81,7 @@ const ProfilePage = () => {
             Otvoreno
           </span>
         )}
+
         {task.status==="assigned" && (
           <span className="badge badge-warning badge-sm">
             Dodijeljeno
@@ -87,6 +94,7 @@ const ProfilePage = () => {
         )}
                   </div>
                 </div>
+                {task.status!=="completed" && (
                 <div className="card-actions justify-end mt-2">
                   <button
                     onClick={() => navigate(`/task/${task.id}`)}
@@ -107,7 +115,17 @@ const ProfilePage = () => {
                   >
                     <Trash2Icon className="size-3" /> Obriši
                   </button>
+                  {task.status==="assigned" && (
+                    <button
+                    onClick={() => handleComplete(task.id)}
+                    className="btn btn-ghost btn-xs text-success gap-1"
+                    disabled={completeTask.isPending}
+                  >
+                    <ClipboardCheckIcon className="size-3" /> Završi
+                  </button>
+                  )}
                 </div>
+                )}
               </div>
             </div>
           ))}

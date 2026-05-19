@@ -96,6 +96,10 @@ export const deleteTask = async (id: string) => {
     const [task] = await db.delete(tasks).where(eq(tasks.id, id)).returning();
     return task;
 };
+export const completeTask = async (id: string) => {
+    const [task] = await db.update(tasks).set({ status: "completed" }).where(eq(tasks.id, id)).returning();
+    return task;
+}
 
 // Offer queries
 

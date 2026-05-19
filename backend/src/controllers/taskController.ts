@@ -110,4 +110,25 @@ export const deleteTask = async (req:Request,res:Response) => {
         console.error("Error deleting task:", error);
         res.status(500).json({ error: "Failed to delete task"});
     }
-};    
+};
+export const completeTask = async (req:Request,res:Response) => {
+    try {
+        const {userId} = getAuth(req); 
+        if(!userId) return res.status(401).json({error:"Unauthorized"});
+
+        const { id } = req.params;
+
+        const existingTask = await queries.getTaskById(id as string);
+        if(!existingTask) { res.status(404).json({error:"Task nije pronadjen"});return;}
+        if(existingTask.posterId !== userId) { res.status(403).json({error:"Mozes samo svoj task zavrsit!"});  return;}
+
+        const task = await queries.updateTask(id as string, {
+            status: "completed",
+        });
+        if(!task) return res.status(404).json({error:"Task nije pronadjen"});
+        res.status(200).json(task);
+    } catch (error) {
+        console.error("Error zavrsavanja taska:", error);
+        res.status(500).json({ error: "Greska u zavrsavanju taska"});
+    }
+};  

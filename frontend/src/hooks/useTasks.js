@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/clerk-react";
-import { getAllTasks, getTaskById, createTask, deleteTask, getMyTasks } from "../lib/api";
+import { getAllTasks, getTaskById, createTask, deleteTask, getMyTasks,completeTask } from "../lib/api";
 
 export const useMyTasks = () => {
   const { userId } = useAuth();
@@ -34,6 +34,23 @@ export const useDeleteTask = () => {
     onSuccess: () => {
        queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["myTasks"] });
+    },
+  });
+};
+// useTasks.js
+
+export const useCompleteTask = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    // OVDE JE PROMENA: Uzimamo id i token iz objekta i šaljemo ih odvojeno
+    mutationFn: ({id}) => completeTask(id), 
+    
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["myTasks"] });
+      // Opciono: ako imaš otvoren pojedinačni task, osveži i njega
+      queryClient.invalidateQueries({ queryKey: ["task"] });
     },
   });
 };

@@ -35,7 +35,10 @@ export const updateTask = async ({ id, ...taskData }) => {
   const { data } = await api.put(`/tasks/${id}`, taskData);
   return data;
 };
-
+export const completeTask = async (id, ...taskData) => {
+  const { data } = await api.put(`/tasks/${id}/complete`, taskData);
+  return data;
+}
 export const deleteTask = async (id) => {
   const { data } = await api.delete(`/tasks/${id}`);
   return data;

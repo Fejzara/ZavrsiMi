@@ -16,7 +16,7 @@ import OffersSection from "../components/OffersSection";
 import MapboxTokenHint from "../components/MapboxTokenHint";
 import UserBadges from "../components/UserBadges";
 import { useAuth } from "@clerk/clerk-react";
-import { useTask, useDeleteTask } from "../hooks/useTasks";
+import { useTask, useDeleteTask,useCompleteTask } from "../hooks/useTasks";
 import { useParams, Link, useNavigate } from "react-router";
 import Map, { Marker } from "react-map-gl/mapbox";
 import { MAPBOX_ACCESS_TOKEN, MAPBOX_STYLE } from "../lib/mapbox";
@@ -47,10 +47,15 @@ function TaskPage() {
 
   const { data: task, isLoading, error } = useTask(id);
   const deleteTask = useDeleteTask();
-
+  const completeTask=useCompleteTask();
   const handleDelete = () => {
     if (confirm("Obrisati ovaj zadatak trajno?")) {
       deleteTask.mutate(id, { onSuccess: () => navigate("/") });
+    }
+  };
+  const handleComplete = () => {
+    if (confirm("Završi ovaj zadatak?")) {
+      completeTask.mutate({ id });
     }
   };
 
@@ -103,6 +108,30 @@ function TaskPage() {
                 <Trash2Icon className="size-4" />
               )}
               Obriši
+            </button>
+          </div>
+        ) && task.status==="assigned" && (
+          <div className="flex gap-2">
+            <Link to={`/edit/${task.id}`} className="btn btn-ghost btn-sm gap-1">
+              <EditIcon className="size-4" /> Uredi
+            </Link>
+            <button
+              onClick={handleDelete}
+              className="btn btn-error btn-sm gap-1"
+              disabled={deleteTask.isPending}
+            >
+              {deleteTask.isPending ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <Trash2Icon className="size-4" />
+              )}
+              Obriši
+            </button>
+            <button
+              onClick={handleComplete}
+              className="btn btn-success btn-sm gap-1"
+            >
+              <CheckCircle2Icon className="size-4" /> Završi zadatak
             </button>
           </div>
         )}
@@ -274,10 +303,16 @@ function TaskPage() {
               )}
 
               {/* Poruka ako zadatak nije dostupan */}
-              {!canAcceptOffers && (
+              {!canAcceptOffers && task.status!== "completed" && (
                 <div className="flex items-center gap-2 text-sm text-warning mt-1 font-medium">
                   <CheckCircle2Icon className="size-4" />
-                  <span>Zadatak je u fazi izvršavanja</span>
+                  <span>Zadatak je u izvršavanju</span>
+                </div>
+              )}
+              {task.status==="completed" && (
+                <div className="flex items-center gap-2 text-sm text-success mt-1 font-medium">
+                  <CheckCircle2Icon className="size-4" />
+                  <span>Zadatak je završen</span>
                 </div>
               )}
             </div>
@@ -356,6 +391,35 @@ function TaskPage() {
                       {task.assignedWorker?.ime} {task.assignedWorker?.prezime}
                     </p>
                     <span className="text-[10px] badge badge-warning badge-outline h-auto py-0.5 mb-2">Odabran</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Zavrsen Task */}
+          {task.status==="completed" && (
+            <div className="card bg-base-300 border border-success/30">
+              <div className="card-body gap-2 p-4 sm:p-5">
+                <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide flex items-center gap-1">
+                  <CheckCircle2Icon className="size-4 text-neutral" />
+                  Izvršitelj
+                </h2>
+                <div className="flex items-center gap-3">
+                  {task.assignedWorker?.imageUrl && (
+                    <div className="avatar">
+                      <div className="w-10 rounded-full">
+                        <img
+                          src={task.assignedWorker.imageUrl}
+                          alt={task.assignedWorker.ime}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-semibold text-sm">
+                      {task.assignedWorker?.ime} {task.assignedWorker?.prezime}
+                    </p>
+                    <span className="text-[10px] badge badge-success badge-outline h-auto py-0.5 mb-2">Uradio zadatak</span>
                   </div>
                 </div>
               </div>
