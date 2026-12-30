@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@clerk/express": "^1.7.60",
-    "vite": "^6.4.2"
-  }
-}
