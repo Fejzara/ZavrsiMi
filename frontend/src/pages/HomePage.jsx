@@ -110,15 +110,15 @@ function HomePage() {
             </div>
             <div className="text-center lg:text-left">
               <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
-                Share Your <span className="text-primary">Tasks</span>
+                Podjeli svoj <span className="text-primary">Zadatak</span>
               </h1>
               <p className="py-4 text-base-content/60">
-                Upload, discover, and connect with creators.
+                Objavi, pronađi i riješi zadatke u svojoj zajednici te budi plaćen za to.
               </p>
               <SignInButton mode="modal">
                 <button className="btn btn-primary">
                   <SparklesIcon className="size-4" />
-                  Start Selling
+                 Počni danas!
                 </button>
               </SignInButton>
             </div>
