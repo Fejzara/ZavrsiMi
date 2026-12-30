@@ -368,7 +368,7 @@ function TaskPage() {
           )}
 
           {/* IZVRŠITELJ (Dodijeljeno) — ako postoji */}
-          {task.assignedTo && (
+          {task.assignedTo && task.status!=="completed" && (
             <div className="card bg-base-300 border border-warning/30">
               <div className="card-body gap-2 p-4 sm:p-5">
                 <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide flex items-center gap-1">
@@ -401,7 +401,7 @@ function TaskPage() {
             <div className="card bg-base-300 border border-success/30">
               <div className="card-body gap-2 p-4 sm:p-5">
                 <h2 className="font-semibold text-sm text-base-content/60 uppercase tracking-wide flex items-center gap-1">
-                  <CheckCircle2Icon className="size-4 text-neutral" />
+                  <CheckCircle2Icon className="size-4 text-success" />
                   Izvršitelj
                 </h2>
                 <div className="flex items-center gap-3">
