@@ -9,7 +9,7 @@ ZavršiMi is a full-stack task marketplace built to help students and anyone loo
 <table>
   <tr>
     <td width="50%">
-      <strong>Interactive Map &amp; Filters</strong><br />
+      <strong>Tasks overviews </strong><br />
       <img src="docs/screenshots/map-tasks.png" alt="Tasks overviews" />
     </td>
     <td width="50%">
