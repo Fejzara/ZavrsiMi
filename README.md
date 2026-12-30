@@ -2,7 +2,32 @@
 
 ZavršiMi is a full-stack task marketplace built to help students and anyone looking to earn extra money find local jobs quickly and easily. It connects task creators who need help with everyday jobs to workers looking for flexible income. Users can create and manage tasks, browse nearby opportunities on an interactive map, submit offers, complete work, and earn badges.
 
+
 ![Početna stranica](docs/screenshots/homepage.png)
+
+### Key Views
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Interactive Map &amp; Filters</strong><br />
+      <img src="docs/screenshots/map-tasks.png" alt="Mapbox task discovery view" />
+    </td>
+    <td width="50%">
+      <strong>Task Details &amp; Offers</strong><br />
+      <img src="docs/screenshots/task-details.png" alt="Task details and offer workflow" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>User Profile &amp; Badges</strong><br />
+      <img src="docs/screenshots/profile-badges.png" alt="User profile and earned badges" />
+    </td>
+    <td width="50%">
+      <strong>Mobile View</strong><br />
+      <img src="docs/screenshots/mobile-view.png" alt="Responsive mobile layout" />
+    </td>
+  </tr>
+</table>
 ## Features
 
 - Clerk authentication and automatic user synchronization
