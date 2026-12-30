@@ -20,7 +20,7 @@ ZavršiMi is a full-stack task marketplace built to help students and anyone loo
   <tr>
     <td width="50%">
       <strong>User Profile &amp; Badges</strong><br />
-      <img src="docs/screenshots/profile-badges.png" alt="User profile and earned badges" />
+      <img src="docs/screenshots/user-profile.png" alt="User profile" />
     </td>
     <td width="50%">
       <strong>Mobile View</strong><br />
