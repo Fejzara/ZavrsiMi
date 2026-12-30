@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, integer, doublePrecision, boolean } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
 export const users = pgTable("users", {
@@ -8,29 +8,30 @@ export const users = pgTable("users", {
     prezime: text("prezime"),
     imageUrl: text("image_url"),
     createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow().$onUpdate(() => new Date()),
+    updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow().
+    $onUpdate(() => new Date()),
+    admin: boolean("admin").default(false),
 });
-
-
 
 export const tasks = pgTable("tasks", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    title: text("title").notNull(),
-    description: text("description"),
-    budget: integer("budget").notNull(),
-    status: text("status").notNull().default("open"),
-    category: text("category"),
-    location: text("location"),
-    dueDate: timestamp("due_date"),
-    posterId: text("poster_id")
-        .notNull()
-        .references(() => users.id, { onDelete: "cascade" }),
-    assignedTo: text("assigned_to")
-        .references(() => users.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  budget: integer("budget").notNull(),
+  status: text("status").notNull().default("open"),
+  category: text("category"),
+  location: text("location"),
+  latitude: doublePrecision("latitude"),   // dodaj ovo
+  longitude: doublePrecision("longitude"), // dodaj ovo
+  dueDate: timestamp("due_date"),
+  posterId: text("poster_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  assignedTo: text("assigned_to")
+    .references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
-
 
 export const offers = pgTable("offers", {
     id: uuid("id").defaultRandom().primaryKey(),
@@ -183,7 +184,7 @@ export const userBadgesRelations = relations(userBadges, ({ one }) => ({
     }),
 }));
 
-
+ 
 
 export type User= typeof users.$inferSelect;
 export type NewUser= typeof users.$inferInsert;
