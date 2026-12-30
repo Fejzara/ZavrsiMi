@@ -1,6 +1,6 @@
 # ZavršiMi
 
-ZavršiMi is a full-stack task marketplace for posting local jobs and connecting task creators with workers. Users can create and manage tasks, browse nearby opportunities on an interactive map, submit offers, complete work, and earn badges.
+ZavršiMi is a full-stack task marketplace built to help students and anyone looking to earn extra money find local jobs quickly and easily. It connects task creators who need help with everyday jobs to workers looking for flexible income. Users can create and manage tasks, browse nearby opportunities on an interactive map, submit offers, complete work, and earn badges.
 
 ![Početna stranica](docs/screenshots/homepage.png)
 ## Features
